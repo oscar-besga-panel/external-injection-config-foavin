@@ -51,6 +51,11 @@ There is no reload of variables/configurations rigth now.
 | Junit | 5.10 |
 
 
+There is a default configuration provider, but to provide one of your own you must implement the `external.injection.config.foavin.provider.ConfigProvider` implementation.
+* The default configuration provider `DefaultSystemAndEnvConfigProvider`, looks to the system properties first and system environment variables second. 
+* Other provider is `PropertyFileConfigProvider`, that uses a propeties object to provide values
+
+
 
 The package is `external.injection.config.foavin` and yhe project name is `external-injection-config-foavin`
 
