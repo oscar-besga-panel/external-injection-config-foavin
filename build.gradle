@@ -1,0 +1,41 @@
+plugins {
+    id 'java'
+}
+
+group = 'external.injection.config.foavin'
+version = '0.2'
+
+ext {
+    avajeInject = '12.8'
+    junit = '5.10.0'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(11)
+    }
+}
+
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Source: https://mvnrepository.com/artifact/io.avaje/avaje-inject
+
+    implementation("io.avaje:avaje-inject:${avajeInject}")
+
+    annotationProcessor("io.avaje:avaje-inject-generator:${avajeInject}")
+
+    testImplementation("io.avaje:avaje-inject-test:${avajeInject}")
+    testAnnotationProcessor("io.avaje:avaje-inject-generator:${avajeInject}")
+
+    testImplementation platform("org.junit:junit-bom:${junit}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
