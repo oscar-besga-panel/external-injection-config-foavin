@@ -55,4 +55,4 @@ There is no reload of variables/configurations rigth now.
 The package is `external.injection.config.foavin` and yhe project name is `external-injection-config-foavin`
 
 
- 
+ Made with help of Google Gemini AI.  
