@@ -36,6 +36,14 @@ public interface ConfigProvider {
         return new ConfigValue.ImplSupplier<>(() -> resolveString(property, defaultValue, errorIfNotFound));
     }
 
+    default Byte resolveByte(String property, String defaultValue, boolean errorIfNotFound) {
+        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
+        return tmp != null ? Byte.parseByte(tmp) : null;
+    }
+
+    default ConfigValue<Byte> resolveByteConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
+        return new ConfigValue.ImplSupplier<>(() -> resolveByte(property, defaultValue, errorIfNotFound));
+    }
 
     default Integer resolveInteger(String property, String defaultValue, boolean errorIfNotFound) {
         String tmp = resolveRaw(property, defaultValue, errorIfNotFound);

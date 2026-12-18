@@ -35,6 +35,7 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
 
     private static final String JAVA_LANG_STRING  = "java.lang.String";
     private static final String JAVA_LANG_BOOLEAN = "java.lang.Boolean";
+    private static final String JAVA_LANG_BYTE    = "java.lang.Byte";
     private static final String JAVA_LANG_INTEGER = "java.lang.Integer";
     private static final String JAVA_LANG_LONG    = "java.lang.Long";
     private static final String JAVA_LANG_DOUBLE  = "java.lang.Double";
@@ -45,11 +46,15 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
     private static final String CONFIG_VALUE_ANNOTATION = "external.injection.config.foavin.ConfigValue";
 
     private static final Set<String> SUPPORTED_VALUE_ANNOTATIONS = Set.of(
-            JAVA_LANG_STRING, JAVA_LANG_BOOLEAN, JAVA_LANG_INTEGER,
+            JAVA_LANG_STRING, JAVA_LANG_BOOLEAN, JAVA_LANG_BYTE, JAVA_LANG_INTEGER,
             JAVA_LANG_LONG, JAVA_LANG_DOUBLE);
 
+    private static Set<TypeKind> SUPPORTED_TYPE_KINDS = Set.of(
+            TypeKind.BOOLEAN, TypeKind.BYTE, TypeKind.INT, TypeKind.LONG, TypeKind.FLOAT
+    );
+
     private static final Set<String> SUPPORTED_VALUE_TYPES = Set.of(
-            JAVA_LANG_STRING, JAVA_LANG_BOOLEAN, JAVA_LANG_INTEGER,
+            JAVA_LANG_STRING, JAVA_LANG_BOOLEAN, JAVA_LANG_BYTE, JAVA_LANG_INTEGER,
             JAVA_LANG_LONG, JAVA_LANG_DOUBLE);
 
     private Filer filer;
@@ -137,19 +142,10 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
         if (type == null) {
             return null;
         }
+        if (SUPPORTED_TYPE_KINDS.contains(type.getKind())) {
+            return resolveExtractedTypeKind(type);
+        }
 
-        if (type.getKind() == TypeKind.BOOLEAN) {
-            return new ExtractedTarget("boolean", false);
-        }
-        if (type.getKind() == TypeKind.INT) {
-            return new ExtractedTarget("int", false);
-        }
-        if (type.getKind() == TypeKind.LONG) {
-            return new ExtractedTarget("long", false);
-        }
-        if (type.getKind() == TypeKind.DOUBLE) {
-            return new ExtractedTarget("double", false);
-        }
 
         if (type.getKind() != TypeKind.DECLARED) {
             return null;
@@ -188,12 +184,26 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
                 : null;
     }
 
+    ExtractedTarget resolveExtractedTypeKind(TypeMirror type) {
+        switch (type.getKind()) {
+            case BOOLEAN: return new ExtractedTarget("boolean", false);
+            case BYTE: return new ExtractedTarget("byte", false);
+            case INT: return new ExtractedTarget("int", false);
+            case LONG: new ExtractedTarget("long", false);
+            case DOUBLE: new ExtractedTarget("double", false);
+            default:
+                throw new IllegalArgumentException("supported annotation type kind not found: " + type);
+        }
+    }
+
     ExtractedTarget resolveExtractedTarget(String erasedName) {
         switch (erasedName) {
             case JAVA_LANG_STRING:
                 return new ExtractedTarget(JAVA_LANG_STRING, false);
             case JAVA_LANG_BOOLEAN:
                 return new ExtractedTarget(JAVA_LANG_BOOLEAN, false);
+            case JAVA_LANG_BYTE:
+                return new ExtractedTarget(JAVA_LANG_BYTE, false);
             case JAVA_LANG_INTEGER:
                 return new ExtractedTarget(JAVA_LANG_INTEGER, false);
             case JAVA_LANG_LONG:
@@ -277,6 +287,8 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
                 return "resolveStringConfigValue";
             case "java.lang.Boolean":
                 return "resolveBooleanConfigValue";
+            case "java.lang.Byte":
+                return "resolveByteConfigValue";
             case "java.lang.Integer":
                 return "resolveIntegerConfigValue";
             case "java.lang.Long":
@@ -295,6 +307,9 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
             case "boolean":
             case "java.lang.Boolean":
                 return "resolveBoolean";
+            case "byte":
+            case "java.lang.Byte":
+                return "resolveByte";
             case "int":
             case "java.lang.Integer":
                 return "resolveInteger";

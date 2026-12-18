@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'external.injection.config.foavin'
-version = '0.2'
+version = '0.4'
 
 ext {
     avajeInject = '12.8'
