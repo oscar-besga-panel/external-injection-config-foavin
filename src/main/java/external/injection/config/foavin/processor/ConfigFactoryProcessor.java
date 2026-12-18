@@ -36,9 +36,21 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
     private static final String JAVA_LANG_STRING  = "java.lang.String";
     private static final String JAVA_LANG_BOOLEAN = "java.lang.Boolean";
     private static final String JAVA_LANG_BYTE    = "java.lang.Byte";
+    private static final String JAVA_LANG_SHORT   = "java.lang.Short";
     private static final String JAVA_LANG_INTEGER = "java.lang.Integer";
     private static final String JAVA_LANG_LONG    = "java.lang.Long";
+    private static final String JAVA_LANG_FLOAT   = "java.lang.Float";
     private static final String JAVA_LANG_DOUBLE  = "java.lang.Double";
+    private static final String JAVA_LANG_CHARACTER  = "java.lang.Character";
+
+    private static final String JAVA_BOOLEAN = "boolean";
+    private static final String JAVA_BYTE    = "byte";
+    private static final String JAVA_SHORT   = "short";
+    private static final String JAVA_INT     = "int";
+    private static final String JAVA_LONG    = "long";
+    private static final String JAVA_FLOAT   = "float";
+    private static final String JAVA_DOUBLE  = "double";
+    private static final String JAVA_CHAR    = "char";
 
     private static final String PACKAGE_NAME = "external.injection.config.foavin";
     private static final String CLASS_NAME = "GeneratedConfigFactory";
@@ -46,16 +58,21 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
     private static final String CONFIG_VALUE_ANNOTATION = "external.injection.config.foavin.ConfigValue";
 
     private static final Set<String> SUPPORTED_VALUE_ANNOTATIONS = Set.of(
-            JAVA_LANG_STRING, JAVA_LANG_BOOLEAN, JAVA_LANG_BYTE, JAVA_LANG_INTEGER,
-            JAVA_LANG_LONG, JAVA_LANG_DOUBLE);
+            JAVA_LANG_STRING, JAVA_LANG_CHARACTER, JAVA_LANG_BOOLEAN,
+            JAVA_LANG_BYTE, JAVA_LANG_SHORT, JAVA_LANG_INTEGER,
+            JAVA_LANG_LONG, JAVA_LANG_FLOAT, JAVA_LANG_DOUBLE);
 
-    private static Set<TypeKind> SUPPORTED_TYPE_KINDS = Set.of(
-            TypeKind.BOOLEAN, TypeKind.BYTE, TypeKind.INT, TypeKind.LONG, TypeKind.FLOAT
+    private static final Set<TypeKind> SUPPORTED_TYPE_KINDS = Set.of(
+            TypeKind.CHAR, TypeKind.BOOLEAN,
+            TypeKind.BYTE, TypeKind.SHORT,
+            TypeKind.INT, TypeKind.LONG,
+            TypeKind.FLOAT, TypeKind.DOUBLE
     );
 
     private static final Set<String> SUPPORTED_VALUE_TYPES = Set.of(
-            JAVA_LANG_STRING, JAVA_LANG_BOOLEAN, JAVA_LANG_BYTE, JAVA_LANG_INTEGER,
-            JAVA_LANG_LONG, JAVA_LANG_DOUBLE);
+            JAVA_LANG_STRING, JAVA_LANG_CHARACTER, JAVA_LANG_BOOLEAN,
+            JAVA_LANG_BYTE, JAVA_LANG_SHORT, JAVA_LANG_INTEGER,
+            JAVA_LANG_LONG, JAVA_LANG_FLOAT, JAVA_LANG_DOUBLE);
 
     private Filer filer;
     private Messager messager;
@@ -186,11 +203,14 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
 
     ExtractedTarget resolveExtractedTypeKind(TypeMirror type) {
         switch (type.getKind()) {
+            case CHAR: return new ExtractedTarget("char", false);
             case BOOLEAN: return new ExtractedTarget("boolean", false);
             case BYTE: return new ExtractedTarget("byte", false);
+            case SHORT: return new ExtractedTarget("short", false);
             case INT: return new ExtractedTarget("int", false);
-            case LONG: new ExtractedTarget("long", false);
-            case DOUBLE: new ExtractedTarget("double", false);
+            case LONG: return new ExtractedTarget("long", false);
+            case FLOAT: return new ExtractedTarget("float", false);
+            case DOUBLE: return new ExtractedTarget("double", false);
             default:
                 throw new IllegalArgumentException("supported annotation type kind not found: " + type);
         }
@@ -200,14 +220,20 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
         switch (erasedName) {
             case JAVA_LANG_STRING:
                 return new ExtractedTarget(JAVA_LANG_STRING, false);
+            case JAVA_LANG_CHARACTER:
+                return new ExtractedTarget(JAVA_LANG_CHARACTER, false);
             case JAVA_LANG_BOOLEAN:
                 return new ExtractedTarget(JAVA_LANG_BOOLEAN, false);
             case JAVA_LANG_BYTE:
                 return new ExtractedTarget(JAVA_LANG_BYTE, false);
+            case JAVA_LANG_SHORT:
+                return new ExtractedTarget(JAVA_LANG_SHORT, false);
             case JAVA_LANG_INTEGER:
                 return new ExtractedTarget(JAVA_LANG_INTEGER, false);
             case JAVA_LANG_LONG:
                 return new ExtractedTarget(JAVA_LANG_LONG, false);
+            case JAVA_LANG_FLOAT:
+                return new ExtractedTarget(JAVA_LANG_FLOAT, false);
             case JAVA_LANG_DOUBLE:
                 return new ExtractedTarget(JAVA_LANG_DOUBLE, false);
             default:
@@ -283,17 +309,23 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
 
     String providerMethodName(SpecKey spec) {
         switch (spec.returnType()) {
-            case "java.lang.String":
+            case JAVA_LANG_STRING:
                 return "resolveStringConfigValue";
-            case "java.lang.Boolean":
+            case JAVA_LANG_CHARACTER:
+                return "resolveCharacterConfigValue";
+            case JAVA_LANG_BOOLEAN:
                 return "resolveBooleanConfigValue";
-            case "java.lang.Byte":
+            case JAVA_LANG_BYTE:
                 return "resolveByteConfigValue";
-            case "java.lang.Integer":
+            case JAVA_LANG_SHORT:
+                return "resolveShortConfigValue";
+            case JAVA_LANG_INTEGER:
                 return "resolveIntegerConfigValue";
-            case "java.lang.Long":
+            case JAVA_LANG_LONG:
                 return "resolveLongConfigValue";
-            case "java.lang.Double":
+            case JAVA_LANG_FLOAT:
+                return "resolveFloatConfigValue";
+            case JAVA_LANG_DOUBLE:
                 return "resolveDoubleConfigValue";
             default:
                 throw new IllegalArgumentException("spec return type not found: " + spec.returnType());
@@ -302,22 +334,31 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
 
     String resolverMethodName(SpecKey spec) {
         switch (spec.returnType()) {
-            case "java.lang.String":
+            case JAVA_LANG_STRING:
                 return "resolveString";
-            case "boolean":
-            case "java.lang.Boolean":
+            case JAVA_CHAR:
+            case JAVA_LANG_CHARACTER:
+                return "resolveCharacter";
+            case JAVA_BOOLEAN:
+            case JAVA_LANG_BOOLEAN:
                 return "resolveBoolean";
-            case "byte":
-            case "java.lang.Byte":
+            case JAVA_BYTE:
+            case JAVA_LANG_BYTE:
                 return "resolveByte";
-            case "int":
-            case "java.lang.Integer":
+            case JAVA_SHORT:
+            case JAVA_LANG_SHORT:
+                return "resolveShort";
+            case JAVA_INT:
+            case JAVA_LANG_INTEGER:
                 return "resolveInteger";
-            case "long":
-            case "java.lang.Long":
+            case JAVA_LONG:
+            case JAVA_LANG_LONG:
                 return "resolveLong";
-            case "double":
-            case "java.lang.Double":
+            case JAVA_FLOAT:
+            case JAVA_LANG_FLOAT:
+                return "resolveFloat";
+            case JAVA_DOUBLE:
+            case JAVA_LANG_DOUBLE:
                 return "resolveDouble";
             default:
                 throw new IllegalArgumentException("resolver return type not found: " + spec.returnType());

@@ -1,6 +1,8 @@
 # External Injection Config Foavin - For Avaje Injection
 ## external-injection-config-foavin
 
+### Annotation @Config
+
 This is a project to allow configuration injection in parameters/properties with annotations with [Avaje Inject](https://avaje.io/inject/).  
 It is a plugin and code processor for Avaje Inject.   
   
@@ -94,6 +96,17 @@ public class ExampleE {
 }
 ```
 
+### Types supported
+
+Current types supported:
+* All primitive types: byte, short, int, long, float, double, char, boolean
+* Al wrapper classes: Byte, Short, Integer, Long, Float, Double, Character, Boolean
+* Strings
+* (commig soon) String lists: as comma separated values, like `"one,two,3,others"`  
+* (commig soon) String maps: as comma separated key-values with semicolons, like `"one:ONE,two:222,3:THREE,key:value"`  
+
+
+### Configuration provider
 
 The configuration provider is the class that provides the desired values given the properties.  
 It's an interface with one required method to implement, `getRaw` method.  
@@ -113,19 +126,21 @@ You can use it by extending this class and 'ConfigProvider' in one properties pr
 This combines well with the `ConfigValue<T>` objects, that will resolve again the property returning the current value.  
 
 
-The package is `external.injection.config.foavin` and yhe project name is `external-injection-config-foavin`  
+### Miscelanea
+
+The package is `external.injection.config.foavin` and the project name is `external-injection-config-foavin`  
 
 
 
 
 
 
-| Component | Version |
-| -------- |---------|
-| *This project* | 0.4     |
-| Java | 11      |
-| Avaje Inject | 12.8    |
-| Junit | 5.10    |
+| Component | Version       |
+| -------- |---------------|
+| *This project* | 0.6           |
+| Java | 11  or higher |
+| Avaje Inject | 12.8          |
+| Junit | 5.10          |
   
   
  Made with help of Google Gemini AI.  

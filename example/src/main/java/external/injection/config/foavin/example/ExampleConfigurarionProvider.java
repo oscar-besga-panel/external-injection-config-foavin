@@ -16,8 +16,12 @@ public class ExampleConfigurarionProvider extends OnChangeHelper implements Conf
 
     static {
         VALUES.put("EXAMPLE_VALUE","example value from provider");
+        VALUES.put("EXAMPLE_BYTE","15");
+        VALUES.put("EXAMPLE_CHAR","a");
+        VALUES.put("EXAMPLE_SHORT","1");
         VALUES.put("EXAMPLE_INT","3");
         VALUES.put("EXAMPLE_LONG","42");
+        VALUES.put("EXAMPLE_FLOAT","3.14");
         VALUES.put("EXAMPLE_DOUBLE","3.1416");
 //        VALUES.put("EXAMPLE_VALUE3","example value from provider 3");
         VALUES.put("EXAMPLE_VALUE4","example value from provider 4");
