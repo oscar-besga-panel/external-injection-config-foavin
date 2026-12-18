@@ -1,5 +1,7 @@
 package external.injection.config.foavin;
 
+import java.util.function.Supplier;
+
 public interface ConfigValue<T> {
 
     T get();
@@ -33,16 +35,28 @@ public interface ConfigValue<T> {
         private final String propertyName;
 
         public ImplError(String propertyName) {
-            System.out.println("<<< EXCEPTION ADDED TO IMPL ERROR");
             this.propertyName = propertyName;
         }
 
         @Override
         public T get() {
-            System.out.println("<<< EXCEPTION LAUNCHED IN IMPL ERROR");
             throw new ConfigNotFoundException(propertyName);
         }
 
+    }
+
+    class ImplSupplier<T> implements ConfigValue<T> {
+
+        private final Supplier<T> supplier;
+
+        public ImplSupplier(Supplier<T> supplier) {
+            this.supplier = supplier;
+        }
+
+        @Override
+        public T get() {
+            return supplier.get();
+        }
     }
 
 }

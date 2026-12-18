@@ -3,7 +3,13 @@ package external.injection.config.foavin.processor;
 import external.injection.config.foavin.Config;
 import io.avaje.inject.Bean;
 
-import javax.annotation.processing.*;
+import javax.annotation.processing.AbstractProcessor;
+import javax.annotation.processing.Filer;
+import javax.annotation.processing.Messager;
+import javax.annotation.processing.ProcessingEnvironment;
+import javax.annotation.processing.RoundEnvironment;
+import javax.annotation.processing.SupportedAnnotationTypes;
+import javax.annotation.processing.SupportedSourceVersion;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
@@ -27,16 +33,24 @@ import java.util.Set;
 @SupportedSourceVersion(SourceVersion.RELEASE_11)
 public class ConfigFactoryProcessor extends AbstractProcessor {
 
+    private static final String JAVA_LANG_STRING  = "java.lang.String";
+    private static final String JAVA_LANG_BOOLEAN = "java.lang.Boolean";
+    private static final String JAVA_LANG_INTEGER = "java.lang.Integer";
+    private static final String JAVA_LANG_LONG    = "java.lang.Long";
+    private static final String JAVA_LANG_DOUBLE  = "java.lang.Double";
+
     private static final String PACKAGE_NAME = "external.injection.config.foavin";
     private static final String CLASS_NAME = "GeneratedConfigFactory";
 
-    private static final String CONFIG_VALUE_TYPE = "external.injection.config.foavin.ConfigValue";
+    private static final String CONFIG_VALUE_ANNOTATION = "external.injection.config.foavin.ConfigValue";
+
+    private static final Set<String> SUPPORTED_VALUE_ANNOTATIONS = Set.of(
+            JAVA_LANG_STRING, JAVA_LANG_BOOLEAN, JAVA_LANG_INTEGER,
+            JAVA_LANG_LONG, JAVA_LANG_DOUBLE);
+
     private static final Set<String> SUPPORTED_VALUE_TYPES = Set.of(
-            "java.lang.String",
-            "java.lang.Boolean",
-            "java.lang.Integer",
-            "java.lang.Long",
-            "java.lang.Double");
+            JAVA_LANG_STRING, JAVA_LANG_BOOLEAN, JAVA_LANG_INTEGER,
+            JAVA_LANG_LONG, JAVA_LANG_DOUBLE);
 
     private Filer filer;
     private Messager messager;
@@ -48,76 +62,105 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
     @Override
     public synchronized void init(ProcessingEnvironment processingEnv) {
         super.init(processingEnv);
-
         this.filer = processingEnv.getFiler();
         this.messager = processingEnv.getMessager();
         this.elements = processingEnv.getElementUtils();
         this.types = processingEnv.getTypeUtils();
-        messager.printMessage(Diagnostic.Kind.NOTE, "Running ConfigFactoryProcessor");
+        messager.printMessage(Diagnostic.Kind.NOTE, "ConfigFactoryProcessor running");
     }
 
     @Override
     public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
         Set<SpecKey> collectedSpecs = new HashSet<>();
         for (Element element : roundEnv.getElementsAnnotatedWith(Config.class)) {
-            TypeMirror targetType = element.asType();
-            String valueType = extractValueType(targetType);
+            if (element.getKind() == ElementKind.METHOD && element.getAnnotation(Bean.class) != null) {
+                // Skip @Bean methods emitted by GeneratedConfigFactory during follow-up rounds.
+                continue;
+            }
+
+            if (!(element instanceof VariableElement)) {
+                messager.printMessage(
+                        Diagnostic.Kind.ERROR,
+                        "ConfigFactoryProcessor @Config can only be placed on fields or parameters",
+                        element);
+                continue;
+            }
+
+            VariableElement varElement = (VariableElement) element;
+            if (varElement.getKind() != ElementKind.FIELD && varElement.getKind() != ElementKind.PARAMETER) {
+                messager.printMessage(
+                        Diagnostic.Kind.ERROR,
+                        "ConfigFactoryProcessor @Config can only be placed on fields or parameters",
+                        element);
+                continue;
+            }
+
+            TypeMirror targetType = varElement.asType();
+            ExtractedTarget target = extractTarget(targetType);
             Config cfg = element.getAnnotation(Config.class);
             String key = cfg == null ? null : cfg.value().trim();
-            boolean valid = checkIfValid(element, valueType, targetType, key);
-            if (valid) {
-                collectedSpecs.add(new SpecKey(key, cfg.defaultValue(), cfg.errorIfNotFound(), valueType));
+
+            if (target == null) {
+                messager.printMessage(
+                        Diagnostic.Kind.ERROR,
+                        "ConfigFactoryProcessor Unsupported @Config target type (expected ConfigValue<String|Boolean|Integer|Long|Double> or String|Long): "
+                                + targetType,
+                        element);
+                continue;
             }
+            if (key == null || key.isEmpty()) {
+                messager.printMessage(
+                        Diagnostic.Kind.ERROR,
+                        "@Config value() must not be blank",
+                        element);
+                continue;
+            }
+
+            collectedSpecs.add(new SpecKey(
+                    key,
+                    cfg.defaultValue(),
+                    cfg.errorIfNotFound(),
+                    target.valueType(),
+                    target.wrapped()));
         }
+
         if (!roundEnv.processingOver() && !factoryWritten && !collectedSpecs.isEmpty()) {
             writeFactoryClass(collectedSpecs);
             factoryWritten = true;
+            String msg = MessageFormat.format("ConfigFactoryProcessor generated {0}.{1}", PACKAGE_NAME, CLASS_NAME);
+            messager.printMessage(Diagnostic.Kind.NOTE, msg);
         }
         return false;
     }
 
-    private boolean checkIfValid(Element element, String valueType, TypeMirror targetType, String key) {
-        boolean valid = true;
-        if (element.getKind() == ElementKind.METHOD) {
-            // If it's a @Bean method (like in GeneratedConfigFactory), it's a factory producer, not an injection point
-            if (element.getAnnotation(Bean.class) != null) {
-                valid = false;
-            }
-        }
-        if (valid && !(element instanceof VariableElement)) {
-            VariableElement varElement = (VariableElement) element;
-            if ((varElement.getKind() != ElementKind.FIELD && varElement.getKind() != ElementKind.PARAMETER)) {
-                messager.printMessage(
-                        Diagnostic.Kind.ERROR,
-                        "@Config can only be placed on fields or parameters",
-                        element);
-                valid = false;
-            }
-        }
-        if (valid && valueType == null) {
-            messager.printMessage(
-                    Diagnostic.Kind.ERROR,
-                    "Unsupported @Config target type (expected ConfigurationValue<String|Boolean|Integer|Long|Double>): "
-                            + targetType,
-                    element);
-            valid = false;
-        }
-        if (valid && (key == null || key.isEmpty())) {
-            messager.printMessage(
-                    Diagnostic.Kind.ERROR,
-                    "@Config value() must not be blank",
-                    element);
-            valid = false;
-        }
-        return valid;
-    }
-
-    String extractValueType(TypeMirror type) {
-        if (type == null || type.getKind() != TypeKind.DECLARED) {
+    private ExtractedTarget extractTarget(TypeMirror type) {
+        if (type == null) {
             return null;
         }
 
-        TypeElement configValueElement = elements.getTypeElement(CONFIG_VALUE_TYPE);
+        if (type.getKind() == TypeKind.BOOLEAN) {
+            return new ExtractedTarget("boolean", false);
+        }
+        if (type.getKind() == TypeKind.INT) {
+            return new ExtractedTarget("int", false);
+        }
+        if (type.getKind() == TypeKind.LONG) {
+            return new ExtractedTarget("long", false);
+        }
+        if (type.getKind() == TypeKind.DOUBLE) {
+            return new ExtractedTarget("double", false);
+        }
+
+        if (type.getKind() != TypeKind.DECLARED) {
+            return null;
+        }
+
+        String erasedName = types.erasure(type).toString();
+        if (SUPPORTED_VALUE_ANNOTATIONS.contains(erasedName)) {
+            return resolveExtractedTarget(erasedName);
+        }
+
+        TypeElement configValueElement = elements.getTypeElement(CONFIG_VALUE_ANNOTATION);
         if (configValueElement == null) {
             return null;
         }
@@ -140,7 +183,26 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
         }
 
         String argName = types.erasure(arg).toString();
-        return SUPPORTED_VALUE_TYPES.contains(argName) ? argName : null;
+        return SUPPORTED_VALUE_TYPES.contains(argName)
+                ? new ExtractedTarget(argName, true)
+                : null;
+    }
+
+    ExtractedTarget resolveExtractedTarget(String erasedName) {
+        switch (erasedName) {
+            case JAVA_LANG_STRING:
+                return new ExtractedTarget(JAVA_LANG_STRING, false);
+            case JAVA_LANG_BOOLEAN:
+                return new ExtractedTarget(JAVA_LANG_BOOLEAN, false);
+            case JAVA_LANG_INTEGER:
+                return new ExtractedTarget(JAVA_LANG_INTEGER, false);
+            case JAVA_LANG_LONG:
+                return new ExtractedTarget(JAVA_LANG_LONG, false);
+            case JAVA_LANG_DOUBLE:
+                return new ExtractedTarget(JAVA_LANG_DOUBLE, false);
+            default:
+                throw new IllegalArgumentException("supported annotation type not found: " + erasedName);
+        }
     }
 
     void writeFactoryClass(Set<SpecKey> collectedSpecs) {
@@ -150,25 +212,24 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
         for (SpecKey spec : collectedSpecs) {
             appendBeanMethod(sb, spec, index++);
         }
-        sb.append("}");
+        sb.append("}\n");
         try {
             JavaFileObject sourceFile = filer.createSourceFile(PACKAGE_NAME + "." + CLASS_NAME);
             try (Writer writer = sourceFile.openWriter()) {
                 writer.write(sb.toString());
             }
         } catch (IOException e) {
-            messager.printMessage(
-                    Diagnostic.Kind.ERROR,
-                    "Failed to generate " + PACKAGE_NAME + "." + CLASS_NAME + ": " + e.getMessage());
+            String msg = MessageFormat.format("ConfigFactoryProcessor Failed to generate {0}.{1} error: {2}",
+                    PACKAGE_NAME, CLASS_NAME, e.getMessage());
+            messager.printMessage(Diagnostic.Kind.ERROR, msg);
         }
     }
 
     void appendClassHeader(StringBuilder sb) {
         sb.append("package ").append(PACKAGE_NAME).append(";\n\n");
         sb.append("import io.avaje.inject.Bean;\n");
-        sb.append("import io.avaje.inject.spi.Generated;\n");
         sb.append("import io.avaje.inject.Factory;\n");
-        sb.append("import jakarta.inject.Named;\n\n");
+        sb.append("import io.avaje.inject.spi.Generated;\n\n");
         sb.append("import external.injection.config.foavin.Config;\n");
         sb.append("import external.injection.config.foavin.ConfigValue;\n");
         sb.append("import external.injection.config.foavin.provider.ConfigProvider;\n\n");
@@ -182,40 +243,70 @@ public class ConfigFactoryProcessor extends AbstractProcessor {
     }
 
     void appendBeanMethod(StringBuilder sb, SpecKey spec, int idx) {
-        String methodName = "config_" + idx + "_" + sanitizeIdentifier(spec.propertyKey());
-        String escapedKey = escapeJava(spec.propertyKey());
-        String escapedDefault = escapeJava(spec.defaultValue());
+        final String kindPrefix = spec.wrapped() ? "config" : "raw";
+        final String methodName = kindPrefix + "_" + idx + "_" + sanitizeIdentifier(spec.propertyKey());
+        final String escapedKey = escapeJava(spec.propertyKey());
+        final String escapedDefault = escapeJava(spec.defaultValue());
+        final String returnType = spec.wrapped()
+                ? "ConfigValue<" + spec.returnType() + ">"
+                : spec.returnType();
+
         sb.append("  @Bean\n");
         sb.append("  @Config(value=\"").append(escapedKey).append("\", ");
         sb.append("defaultValue=\"").append(escapedDefault).append("\", ");
         sb.append("errorIfNotFound=").append(spec.errorIfNotFound()).append(")\n");
-        sb.append("  public ConfigValue<")
-                .append(spec.returnType())
-                .append("> ")
-                .append(methodName)
-                .append("() {\n");
-        sb.append("    return provider.").append(providerMethodName(spec));
-        String parameters = MessageFormat.format("(\"{0}\", \"{1}\", {2});\n",
-                escapedKey, escapedDefault, spec.errorIfNotFound());
-        sb.append(parameters);
+        sb.append("  public ").append(returnType).append(" ").append(methodName).append("() {\n");
+        String providerMethodName = spec.wrapped()
+                ? providerMethodName(spec)
+                : resolverMethodName(spec);
+        sb.append("    return provider.")
+                .append(providerMethodName)
+                .append("(\"")
+                .append(escapedKey)
+                .append("\", \"")
+                .append(escapedDefault)
+                .append("\", ")
+                .append(spec.errorIfNotFound())
+                .append(");\n");
         sb.append("  }\n\n");
     }
 
     String providerMethodName(SpecKey spec) {
         switch (spec.returnType()) {
-            case "java.lang.String": return "resolveStringConfigValue";
-            case "boolean":
-            case "java.lang.Boolean": return "resolveBooleanConfigValue";
-            case "int":
-            case "java.lang.Integer": return "resolveIntegerConfigValue";
-            case "long":
-            case "java.lang.Long": return "resolveLongConfigValue";
-            case "double":
-            case "java.lang.Double": return "resolveDoubleConfigValue";
+            case "java.lang.String":
+                return "resolveStringConfigValue";
+            case "java.lang.Boolean":
+                return "resolveBooleanConfigValue";
+            case "java.lang.Integer":
+                return "resolveIntegerConfigValue";
+            case "java.lang.Long":
+                return "resolveLongConfigValue";
+            case "java.lang.Double":
+                return "resolveDoubleConfigValue";
             default:
                 throw new IllegalArgumentException("spec return type not found: " + spec.returnType());
         }
+    }
 
+    String resolverMethodName(SpecKey spec) {
+        switch (spec.returnType()) {
+            case "java.lang.String":
+                return "resolveString";
+            case "boolean":
+            case "java.lang.Boolean":
+                return "resolveBoolean";
+            case "int":
+            case "java.lang.Integer":
+                return "resolveInteger";
+            case "long":
+            case "java.lang.Long":
+                return "resolveLong";
+            case "double":
+            case "java.lang.Double":
+                return "resolveDouble";
+            default:
+                throw new IllegalArgumentException("resolver return type not found: " + spec.returnType());
+        }
     }
 
     private static String sanitizeIdentifier(String raw) {

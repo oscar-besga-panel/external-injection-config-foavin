@@ -10,9 +10,7 @@ public interface ConfigProvider {
 
     String getRaw(String property);
 
-    default boolean isErrorOnResolve() {
-        return true;
-    }
+    default void onChange() {}
 
     default String resolveRaw(String key, String defaultValue, boolean errorIfNotFound) {
         String result = getRaw(key);
@@ -30,26 +28,14 @@ public interface ConfigProvider {
         }
     }
 
-    default <T> ConfigValue<T> resolveConfigValueOrError(Supplier<ConfigValue<T>> resolveConfigValue) {
-        try {
-            return resolveConfigValue.get();
-        } catch (ConfigNotFoundException configNotFoundException) {
-            System.out.println("<<< EXCEPTION CAUGHT");
-            if (isErrorOnResolve()) {
-                throw configNotFoundException;
-            } else {
-                return new ConfigValue.ImplError<>(configNotFoundException.getPropertyKey());
-            }
-        }
-    }
-
     default String resolveString(String property, String defaultValue, boolean errorIfNotFound) {
         return resolveRaw(property, defaultValue, errorIfNotFound);
     }
 
     default ConfigValue<String> resolveStringConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return resolveConfigValueOrError(() -> new ConfigValue.Impl<>(resolveString(property, defaultValue, errorIfNotFound)));
+        return new ConfigValue.ImplSupplier<>(() -> resolveString(property, defaultValue, errorIfNotFound));
     }
+
 
     default Integer resolveInteger(String property, String defaultValue, boolean errorIfNotFound) {
         String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
@@ -57,7 +43,7 @@ public interface ConfigProvider {
     }
 
     default ConfigValue<Integer> resolveIntegerConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return resolveConfigValueOrError(() -> new ConfigValue.Impl<>(resolveInteger(property, defaultValue, errorIfNotFound)));
+        return new ConfigValue.ImplSupplier<>(() -> resolveInteger(property, defaultValue, errorIfNotFound));
     }
 
     default Boolean resolveBoolean(String property, String defaultValue, boolean errorIfNotFound) {
@@ -66,7 +52,7 @@ public interface ConfigProvider {
     }
 
     default ConfigValue<Boolean> resolveBooleanConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return resolveConfigValueOrError(() -> new ConfigValue.Impl<>(resolveBoolean(property, defaultValue, errorIfNotFound)));
+        return new ConfigValue.ImplSupplier<>(() -> resolveBoolean(property, defaultValue, errorIfNotFound));
     }
 
     default Long resolveLong(String property, String defaultValue, boolean errorIfNotFound) {
@@ -75,7 +61,7 @@ public interface ConfigProvider {
     }
 
     default ConfigValue<Long> resolveLongConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return resolveConfigValueOrError(() -> new ConfigValue.Impl<>(resolveLong(property, defaultValue, errorIfNotFound)));
+        return new ConfigValue.ImplSupplier<>(() -> resolveLong(property, defaultValue, errorIfNotFound));
     }
 
     default Double resolveDouble(String property, String defaultValue, boolean errorIfNotFound) {
@@ -84,7 +70,7 @@ public interface ConfigProvider {
     }
 
     default ConfigValue<Double> resolveDoubleConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return resolveConfigValueOrError(() -> new ConfigValue.Impl<>(resolveDouble(property, defaultValue, errorIfNotFound)));
+        return new ConfigValue.ImplSupplier<>(() -> resolveDouble(property, defaultValue, errorIfNotFound));
     }
 
 }
