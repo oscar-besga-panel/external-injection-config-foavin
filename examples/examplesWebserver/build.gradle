@@ -73,6 +73,14 @@ tasks.named('mbGenerator') {
     dependsOn('mbGeneratorPreClean')
 }
 
+tasks.matching { it.name in ['mbGenerator', 'mbGeneratorPreClean'] }.configureEach {
+    // Only execute when explicitly requested on the command line
+    onlyIf {
+        gradle.startParameter.taskNames.any { name ->
+            name.endsWith('mbGenerator') || name.endsWith('mbGeneratorPreClean')
+        }
+    }
+}
 
 test {
     javaLauncher = javaToolchains.launcherFor {
