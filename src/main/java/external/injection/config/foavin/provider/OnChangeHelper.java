@@ -4,10 +4,25 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+/**
+ * Class that supports onchange on ConfigProvider
+ * You can add listeners, as OnChangeListener objects
+ * By default is not asynchronous, but that can be changed
+ * If async, it creates its own daemon thread to execute the listeners actions one by one
+ */
 public class OnChangeHelper {
 
-    private final List<Runnable> listener = new ArrayList<>();
+
+
+    private final List<OnChangeListener> listeners = new ArrayList<>();
+
     private final AtomicBoolean asyncLaunch = new AtomicBoolean(false);
+
+    public OnChangeHelper() {}
+
+    public OnChangeHelper(boolean isAsync) {
+        setAsyncLauch(isAsync);
+    }
 
     public void setAsyncLauch(boolean isAsync) {
         asyncLaunch.set(isAsync);
@@ -17,11 +32,15 @@ public class OnChangeHelper {
         return asyncLaunch.get();
     }
 
-    public void addListener(Runnable action) {
-        listener.add(action);
+    public void addListener(OnChangeListener listener) {
+        listeners.add(listener);
     }
 
-    public void onChange() {
+    public void removeListener(OnChangeListener listener) {
+        listeners.remove(listener);
+    }
+
+    public void changeEvent() {
         if (asyncLaunch.get()) {
             launchEventAsync();
         } else {
@@ -30,7 +49,7 @@ public class OnChangeHelper {
     }
 
     private void launchEvent() {
-        listener.forEach(Runnable::run);
+        listeners.forEach(OnChangeListener::onChange);
     }
 
     void launchEventAsync() {

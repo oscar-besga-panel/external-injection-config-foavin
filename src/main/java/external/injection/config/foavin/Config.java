@@ -14,6 +14,8 @@ import java.lang.annotation.Target;
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.METHOD})
 public @interface Config {
 
+    String NONE = "__NO0NES_null__";
+
     /**
      * Required
      * Name of the property
@@ -24,7 +26,7 @@ public @interface Config {
      * Optional
      * Value if the provider returns null
      */
-    String defaultValue() default "";
+    String defaultValue() default NONE;
 
     /**
      * Optional

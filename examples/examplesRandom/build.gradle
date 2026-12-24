@@ -1,0 +1,5 @@
+plugins {
+    id 'java'
+}
+
+group = 'external.injection.config.foavin.examples.random'

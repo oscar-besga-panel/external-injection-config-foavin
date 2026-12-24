@@ -1,11 +1,21 @@
+
+![Supported JVM Versions](https://img.shields.io/badge/JVM-11+-brightgreen.svg?&logo=openjdk)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/oscar-besga-panel/external-injection-config-foavin/blob/main/LICENSE)
+
+
 # External Injection Config Foavin - For Avaje Injection
-## external-injection-config-foavin
+
+_external-injection-config-foavin_
+
 
 ### Annotation @Config
 
 This is a project to allow configuration injection in parameters/properties with annotations with [Avaje Inject](https://avaje.io/inject/).  
 It is a plugin and code processor for Avaje Inject.   
-  
+
+It can be used with Java11 or later.  
+ 
+With more than 40 tests, examples and documented code, this project is totally usable.  
   
 For example:  
 ```java
@@ -14,9 +24,10 @@ For example:
 public class ExampleA {
 
 
-    public ExampleA(@Config("SHELL") ConfigValue<String> shell, @Config("USER") String user) {
+    public ExampleA(@Config("SHELL") ConfigValue<String> shell, @Config("USER") String user, @Config("PORT") int port) {
         System.out.println("ExampleA > SHELL > " + shell.get());
         System.out.println("ExampleA > USER > " + user);
+        System.out.println("ExampleA > PORT > " + port);
     }
 
 }
@@ -25,7 +36,7 @@ public class ExampleA {
 There are 3 values a `@Config` element can get:  
 * `value`: the property name. Required.  
 * `defaultValue`: a default value. Optional, empty by default  
-* `errorIfNotFound`: if the resolution is null or empty, a `ConfigNotFoundException` exception will be thrown. Optional, false by default   
+* `errorIfNotFound`: if the resolution is null, a `ConfigNotFoundException` exception will be thrown. Optional, false by default   
 
 Usually, having a default value imposed makes the errorIfNotFound not applicable, as the default value won't be null or empty and having that value is the programmer intent.  
 
@@ -46,8 +57,17 @@ Usually, having a default value imposed makes the errorIfNotFound not applicable
 
 A `@Config` annotation can be attached to:  
 * Primitive values (boolean, int, etc), where the value is resolved and assigned directly  
-* Wrapper classes (Boolean, Integer, etc.) and String where the value is resolved and assigned directly  
-* `ConfigValue<T>`, where T is a String or wrapper class, where the value is resolved and returned when it is accessed (using `get` method). If the value changes on the provider, the new value is returned when called.  
+* Wrapper classes (Boolean, Integer, etc.) and String where the value is resolved and assigned directly
+* Durations
+* Lists and Maps (of String)
+* `ConfigValue<T>`, where T is a String or wrapper class, where the value is resolved and returned when it is accessed (using `get` method).  
+It can be used with all the types above.  
+If the value changes on the provider, the new value is returned when called.  
+
+If you use the `errorIfNotFound` tag, take in account where the exception could be thrown:    
+* If you use a native or wrapper or String, it will be resolved at registration time, so the exception is launched inmediatly (in Bean build)
+* If you use a `ConfigValue<T>` property, it will be resolved when accesed. So if an exception is going to be launched, this will be the moment.  
+
 
 ```java
 @Singleton
@@ -102,9 +122,11 @@ Current types supported:
 * All primitive types: byte, short, int, long, float, double, char, boolean
 * Al wrapper classes: Byte, Short, Integer, Long, Float, Double, Character, Boolean
 * Strings
-* (commig soon) String lists: as comma separated values, like `"one,two,3,others"`  
-* (commig soon) String maps: as comma separated key-values with semicolons, like `"one:ONE,two:222,3:THREE,key:value"`  
-
+* String lists: as comma separated values, like `one,two,3,others`  
+* String maps: as comma separated key-values with semicolons, like `one=ONE,two=222,3=THREE,key=value`
+* Duration: with java.time.Duration, format `PnDTnHnMn.nS`, similar to ISO-8601 standard (also with sings)
+  
+This conversion behaviour can be altered by the ConfigProvider, this is the default.  
 
 ### Configuration provider
 
@@ -117,14 +139,52 @@ There is a default configuration provider, but to provide one of your own you mu
 * The `getRaw` method receives the property name and returns the associated value, and can return null or empty
 * If not provided in your project, there is a default configuration provider named `DefaultSystemAndEnvConfigProvider`. It looks to the system properties first and system environment variables second.  
 * Other provider is `PropertyFileConfigProvider`, that uses a properties object to provide values.  
+* Another provider is `MemoryConfigProvider`, which uses a internal map to store values in-memory.  
+
+Also, the `onChange` method should be called when the underlying object detects or produces changes in the properties.      
+But this is totally optional.      
+You can use the class `OnChangeHelper` to add listeners and configure an asyn or sync calls to the listeners. You call on to alert the listener of possible changes.      
+You can use it by extending this class and 'ConfigProvider' in one properties provider or by composition (or whatever you like).      
+This combines well with the `ConfigValue<T>` objects, that will resolve again the property returning the current value.    
+  
+On the other hand, you can provide a simpler anonymous provider just in the bean building:    
+```java
+        final Map<String, String> properties = new HashMap<>();
+        BeanScope scope = BeanScope.builder().
+                bean(ConfigProvider.class, key -> properties.get(key)).
+                build();
+```
+
+### Getting properties dynamically
+
+If you want to access the properties dynamically, you can use the config provider methods.  
+This doesn't need to have a `@Config` annotation in your code.
+
+```java
+ConfigProvider provider = scope.get(ConfigProvider.class);
+String host = provider.resolveString("host");
+String port = provider.resolveInteger("port", true); // for errorIfNotFound
+ConfigValue<String> user = provider.resolveStringConfigValue("user", "anonymous"); // default value
+```
 
 
-Also, the `onChange` method should be called when the underlying object detects or produces changes in the properties.    
-But this is totally optional.    
-You can use the class `OnChangeHelper` to add listeners and configure an asyn or sync calls to the listeners. You call on to alert the listener of possible changes.    
-You can use it by extending this class and 'ConfigProvider' in one properties provider or by composition (or whatever you like).    
-This combines well with the `ConfigValue<T>` objects, that will resolve again the property returning the current value.  
+### Subprojects
 
+#### Examples
+
+*Examples* are projects that you can see `@Config` in action and look how it works
+- examplesRandom: random examples that I used during development
+- examplesBasic: basic usages and types, you can see how it is used
+- examplesWebserver: a webserver run with avaje-inject, avaje-http with jex, mybatis with a local dbase
+
+#### Providers
+
+*Providers* are projects where you can see a `ConfigProvider` using another config library under the hood.
+* providerAvajeConfig: for avaje-config project
+* providerCommonsConfig: for Apache Commons Config 2
+
+  
+Not very developed at the moment.
 
 ### Miscelanea
 
@@ -137,10 +197,12 @@ The package is `external.injection.config.foavin` and the project name is `exter
 
 | Component | Version       |
 | -------- |---------------|
-| *This project* | 0.6           |
+| *This project* | 0.8           |
 | Java | 11  or higher |
 | Avaje Inject | 12.8          |
 | Junit | 5.10          |
   
   
- Made with help of Google Gemini AI.  
+Made with help of [Google Gemini AI](https://gemini.google.com/app).    
+  
+Also thanks for the people of Avaje discord for their help.

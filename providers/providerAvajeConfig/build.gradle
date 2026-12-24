@@ -1,0 +1,9 @@
+plugins {
+    id 'java'
+}
+
+group = 'external.injection.config.foavin.provider.avajeConfig'
+
+dependencies {
+    implementation("io.avaje:avaje-config:${avajeConfigVersion}")
+}

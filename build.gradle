@@ -3,16 +3,10 @@ plugins {
 }
 
 group = 'external.injection.config.foavin'
-version = '0.6'
-
-ext {
-    avajeInject = '12.8'
-    junit = '5.10.0'
-}
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(11)
+        languageVersion = JavaLanguageVersion.of(javaVersion.toInteger())
     }
 }
 
@@ -24,18 +18,38 @@ repositories {
 dependencies {
     // Source: https://mvnrepository.com/artifact/io.avaje/avaje-inject
 
-    implementation("io.avaje:avaje-inject:${avajeInject}")
+    implementation("io.avaje:avaje-inject:${avajeInjectVersion}")
 
-    annotationProcessor("io.avaje:avaje-inject-generator:${avajeInject}")
+    annotationProcessor("io.avaje:avaje-inject-generator:${avajeInjectVersion}")
 
-    testImplementation("io.avaje:avaje-inject-test:${avajeInject}")
-    testAnnotationProcessor("io.avaje:avaje-inject-generator:${avajeInject}")
+    testImplementation("io.avaje:avaje-inject-test:${avajeInjectVersion}")
+    testAnnotationProcessor("io.avaje:avaje-inject-generator:${avajeInjectVersion}")
 
-    testImplementation platform("org.junit:junit-bom:${junit}")
+    testImplementation platform("org.junit:junit-bom:${junitVersion}")
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation "io.avaje:avaje-inject-test:${avajeInjectTestVersion}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
 }
 
 test {
     useJUnitPlatform()
+}
+
+subprojects {
+    pluginManager.withPlugin('java') {
+        repositories {
+            mavenCentral()
+        }
+
+        dependencies {
+            implementation "io.avaje:avaje-inject:${avajeInjectVersion}"
+            implementation project(':')
+            annotationProcessor project(':')
+            annotationProcessor "io.avaje:avaje-inject-generator:${avajeInjectVersion}"
+        }
+    }
+    test {
+        useJUnitPlatform()
+    }
 }

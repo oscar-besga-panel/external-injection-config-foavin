@@ -2,61 +2,31 @@ package external.injection.config.foavin;
 
 import java.util.function.Supplier;
 
-public interface ConfigValue<T> {
+/**
+ * Basic class that holds a value of a property with a supplier
+ * Holds the supplier of the value, but it is not executed until the value is accessed.
+ * Every time is accessed, it is executed
+ * @param <T> Type of the value
+ */
+public final class ConfigValue<T> {
 
-    T get();
+    private final Supplier<T> supplier;
 
-    default boolean isNull() {
-        return get() == null;
+    /**
+     * Creates a new ConfigValue
+     * @param supplier Supplier of T configuration
+     */
+    public ConfigValue(Supplier<T> supplier) {
+        this.supplier = supplier;
     }
 
-    class Impl<T> implements ConfigValue<T> {
-
-        private final T value;
-
-        public Impl(T value) {
-            this.value = value;
-        }
-
-        @Override
-        public T get() {
-            return value;
-        }
-
-        @Override
-        public boolean isNull() {
-            return value == null;
-        }
-
+    /**
+     * Return the value
+     * @return value of type T
+     */
+    public T get() {
+        return supplier.get();
     }
 
-    class ImplError<T> implements ConfigValue<T> {
-
-        private final String propertyName;
-
-        public ImplError(String propertyName) {
-            this.propertyName = propertyName;
-        }
-
-        @Override
-        public T get() {
-            throw new ConfigNotFoundException(propertyName);
-        }
-
-    }
-
-    class ImplSupplier<T> implements ConfigValue<T> {
-
-        private final Supplier<T> supplier;
-
-        public ImplSupplier(Supplier<T> supplier) {
-            this.supplier = supplier;
-        }
-
-        @Override
-        public T get() {
-            return supplier.get();
-        }
-    }
 
 }

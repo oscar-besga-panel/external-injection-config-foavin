@@ -6,6 +6,10 @@ import io.avaje.inject.spi.PluginProvides;
 
 import java.lang.reflect.Type;
 
+/**
+ * Plugin to inject the Config provider
+ * The default is the DefaultSystemAndEnvConfigProvider
+ */
 @PluginProvides({ConfigProvider.class})
 public final class ConfigProviderPlugin implements InjectPlugin {
 
@@ -20,7 +24,6 @@ public final class ConfigProviderPlugin implements InjectPlugin {
     public void apply(BeanScopeBuilder builder) {
         //you can access the scope's wiring properties to help configure your plugin
         builder.provideDefault(ConfigProvider.class, DefaultSystemAndEnvConfigProvider.SUPPLIER);
-
     }
 
 }

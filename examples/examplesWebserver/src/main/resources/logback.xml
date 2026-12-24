@@ -1,0 +1,32 @@
+<configuration scan="true" scanPeriod="30 seconds">
+
+    <property name="LOG_TMP_PATH" value="tmp/log/"/>
+    <timestamp key="testDate" datePattern="yyyyMMddHHmmss"/>
+
+    <appender class="ch.qos.logback.core.rolling.RollingFileAppender" name="LOG_TMP_FILE">
+        <file>${LOG_TMP_PATH}/log.tmp.${testDate}.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+            <fileNamePattern>${LOG_TMP_PATH}/log.tmp.${testDate}.old.%i.log</fileNamePattern>
+            <minIndex>1</minIndex>
+            <maxIndex>20</maxIndex>
+        </rollingPolicy>
+        <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+            <maxFileSize>400MB</maxFileSize>
+        </triggeringPolicy>
+        <encoder>
+            <pattern>%date %thread %level [%logger{10}:%line] %method | %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%date %thread %level %X{transactionId}  [%logger{10}:%line] %method | %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="DEBUG">
+        <appender-ref ref="STDOUT" />
+<!--        <appender-ref ref="LOG_TMP_FILE" />-->
+    </root>
+
+</configuration>

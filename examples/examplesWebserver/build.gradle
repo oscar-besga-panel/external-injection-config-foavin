@@ -1,0 +1,88 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+group = 'external.injection.config.foavin.examples.webserver'
+
+configurations {
+    mbGenerator
+}
+
+
+dependencies {
+    mbGenerator("org.mybatis.generator:mybatis-generator-core:${mybatisGeneratorVersion}")
+    mbGenerator("com.h2database:h2:${h2Version}")
+
+    annotationProcessor("io.avaje:avaje-jsonb-generator:${avajeJsonVersion}")
+    annotationProcessor("io.avaje:avaje-http-jex-generator:${avajeHttpVersion}")
+
+    implementation("io.avaje:avaje-jsonb:${avajeJsonVersion}")
+    implementation("io.avaje:avaje-http-api:${avajeHttpVersion}")
+    implementation("io.avaje:avaje-http-jex-generator:${avajeHttpVersion}")
+    implementation("io.avaje:avaje-jex:${avajeJexVersion}")
+    implementation("com.h2database:h2:${h2Version}")
+    implementation("org.mybatis:mybatis:${mybatisVersion}")
+    implementation("org.mybatis.dynamic-sql:mybatis-dynamic-sql:${mybatisDynamicSqlVersion}")
+    implementation("com.zaxxer:HikariCP:${hirakiCPVersion}")
+    implementation("org.slf4j:slf4j-api:${slf4jVersion}")
+    implementation("org.slf4j:slf4j-simple:${slf4jVersion}")
+}
+
+application {
+    mainClass = 'external.injection.config.foavin.examples.webserver.ExampleWebserver'
+}
+
+
+/**
+ * This task will be executed once, to generate code from database (if schema doesn't change)
+ */
+tasks.register('mbGeneratorPreClean', Delete) {
+    group = 'Code Generation'
+    description = 'Deletes previously generated MyBatis clients and models before regeneration.'
+    def mbgTargetDir = file('.src/main/java/external/injection/config/foavin/examples/webserver/mb')
+
+    // Only if you generate the MyBatis code every time you compile, given that you have pleny of access to a Postgres database
+    //def mbgTargetDir = file(layout.buildDirectory.dir('generated/sources/mbgenerator/java/main'))
+
+    // Specify the target directories to clean
+    delete mbgTargetDir
+    doLast {
+        mbgTargetDir.mkdirs()
+    }
+}
+
+tasks.register('mbGenerator', JavaExec) {
+    group = 'Code Generation'
+    description = 'Generates MyBatis mapper and model files.'
+
+    classpath = configurations.mbGenerator
+    mainClass = 'org.mybatis.generator.api.ShellRunner'
+
+    args = ['-configfile', 'src/main/resources/generatorConfig.xml', '-overwrite']
+}
+
+// Ensure pre-clean runs automatically every time your generator task runs
+tasks.named('mbGenerator') {
+    dependsOn('mbGeneratorPreClean')
+}
+
+
+test {
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaExec).configureEach {
+    executable = null
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}

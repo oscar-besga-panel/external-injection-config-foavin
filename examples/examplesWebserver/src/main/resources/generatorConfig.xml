@@ -1,0 +1,24 @@
+<!DOCTYPE generatorConfiguration PUBLIC
+                "-//mybatis.org//DTD MyBatis Generator Configuration 1.0//EN"
+                "https://mybatis.org/dtd/mybatis-generator-config_1_0.dtd">
+<generatorConfiguration>
+<context id="dsql" targetRuntime="MyBatis3Simple">
+
+    <plugin type="org.mybatis.generator.plugins.EqualsHashCodePlugin" />
+    <plugin type="org.mybatis.generator.plugins.ToStringPlugin" />
+
+    <jdbcConnection driverClass="org.h2.Driver"
+                    connectionURL="jdbc:h2:./src/main/resources/webserver.database.h2"
+                    userId="h2" password="" />
+
+    <javaModelGenerator targetPackage="external.injection.config.foavin.examples.webserver.mb.model"
+                        targetProject="src/main/java" />
+
+    <javaClientGenerator targetPackage="external.injection.config.foavin.examples.webserver.mb.mapper"
+                         targetProject="src/main/java"
+                         type="ANNOTATEDMAPPER" />
+
+    <table schema="public" tableName="%" />
+
+</context>
+</generatorConfiguration>

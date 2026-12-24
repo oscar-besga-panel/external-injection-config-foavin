@@ -2,6 +2,9 @@ package external.injection.config.foavin.processor;
 
 import java.util.Objects;
 
+/**
+ * Utility POJO for ConfigFactoryProcessor, like a record
+ */
 final class ExtractedTarget {
 
     private final String valueType;
