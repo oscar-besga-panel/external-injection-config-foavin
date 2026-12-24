@@ -35,7 +35,7 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Compile and run tests
-        run: ./gradlew check --info
+        run: ./gradlew clean build check --info --stacktrace --rerun-tasks --no-build-cache
 
       - name: Upload test reports on failure
         if: failure()
