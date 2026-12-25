@@ -1,3 +1,18 @@
+plugins {
+    id 'com.gradleup.nmcp.settings' version '1.6.2'
+}
+
+nmcpSettings {
+    centralPortal {
+        username = System.getenv('CENTRAL_PORTAL_USERNAME')
+        password = System.getenv('CENTRAL_PORTAL_PASSWORD')
+        // Use USER_MANAGED for your first release to inspect validation in Central Portal;
+        // switch to AUTOMATIC once verified.
+        publishingType = 'USER_MANAGED'
+    }
+}
+
+
 rootProject.name = 'external-injection-config-foavin'
 
 include ':providers'

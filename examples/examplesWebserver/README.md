@@ -24,9 +24,21 @@ It will return
 ```
   
 Or use
-curl -X GET http://127.0.0.1:8080/one  
+curl -X GET http://localhost:8088/one  
   
 
 To close the server gracefully  
-curl -X POST http://127.0.0.1:8080/close  
+curl -X POST http://localhost:8080/close  
 
+
+If database is empty, execute
+```sql
+CREATE TABLE PUBLIC.XKEYVALUES (
+	XKEYS CHARACTER VARYING NOT NULL,
+	XVALUES CHARACTER VARYING NOT NULL,
+	CONSTRAINT XKEYVALUES_PK PRIMARY KEY (XKEYS)
+);
+INSERT INTO PUBLIC.XKEYVALUES (XKEYS,XVALUES) VALUES ('one','1');
+
+
+```

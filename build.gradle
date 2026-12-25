@@ -1,5 +1,4 @@
 plugins {
-    id 'java'
     id 'java-library'
     id 'maven-publish'
     id 'signing'
@@ -11,28 +10,24 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(javaVersion.toInteger())
     }
+    withJavadocJar()
+    withSourcesJar()
 }
-
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    // Source: https://mvnrepository.com/artifact/io.avaje/avaje-inject
+    annotationProcessor "io.avaje:avaje-inject-generator:${avajeInjectVersion}"
+    implementation "io.avaje:avaje-inject:${avajeInjectVersion}"
 
-    implementation("io.avaje:avaje-inject:${avajeInjectVersion}")
 
-    annotationProcessor("io.avaje:avaje-inject-generator:${avajeInjectVersion}")
-
-    testImplementation("io.avaje:avaje-inject-test:${avajeInjectVersion}")
     testAnnotationProcessor("io.avaje:avaje-inject-generator:${avajeInjectVersion}")
-
     testImplementation platform("org.junit:junit-bom:${junitVersion}")
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation "io.avaje:avaje-inject-test:${avajeInjectTestVersion}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-
 }
 
 test {
@@ -51,9 +46,10 @@ subprojects {
             annotationProcessor project(':')
             annotationProcessor "io.avaje:avaje-inject-generator:${avajeInjectVersion}"
         }
-    }
-    test {
-        useJUnitPlatform()
+
+        tasks.withType(Test).configureEach {
+            useJUnitPlatform()
+        }
     }
 }
 
@@ -67,8 +63,8 @@ publishing {
                 url = 'https://github.com/oscar-besga-panel/external-injection-config-foavin'
                 licenses {
                     license {
-                        name = 'The Apache License, Version 2.0'
-                        url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+                        name = 'MIT License'
+                        url = 'https://mit-license.org/'
                     }
                 }
                 developers {
@@ -88,6 +84,9 @@ publishing {
 }
 
 signing {
+    required = gradle.taskGraph.allTasks.any { task ->
+        task.name.startsWith('publish') && !task.name.endsWith('ToMavenLocal')
+    }
     def signingKey = findProperty('signingInMemoryKey')
     def signingPassword = findProperty('signingInMemoryKeyPassword')
     if (signingKey) {
