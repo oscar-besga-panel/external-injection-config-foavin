@@ -40,7 +40,7 @@ public class ExampleWebserverREST {
 
     @ExceptionHandler(statusCode = 404)
     public String notFoundHandler(NotFoundException exception) {
-        return exception.getMessage();
+        return "Error 404 : " + exception.getMessage();
     }
 
     @ExceptionHandler(statusCode = 500)

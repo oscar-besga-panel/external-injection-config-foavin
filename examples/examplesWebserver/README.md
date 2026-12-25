@@ -19,16 +19,14 @@ http://localhost:8080/one
 
 It will return  
 ```json
-{"xkeys":"one                                                                                                                                                                                                                                                            ",
- "xvalues":"111                                                                                                                                                                                                                                                            "}
+{"xkeys":"one",
+ "xvalues":"111"}
 ```
   
-Or use
-curl -X GET http://localhost:8088/one  
+Or use `curl -X GET http://localhost:8088/one`  
   
 
-To close the server gracefully  
-curl -X POST http://localhost:8080/close  
+To close the server gracefully  `curl -X POST http://localhost:8080/close`  
 
 
 If database is empty, execute
@@ -39,6 +37,4 @@ CREATE TABLE PUBLIC.XKEYVALUES (
 	CONSTRAINT XKEYVALUES_PK PRIMARY KEY (XKEYS)
 );
 INSERT INTO PUBLIC.XKEYVALUES (XKEYS,XVALUES) VALUES ('one','1');
-
-
 ```

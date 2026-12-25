@@ -26,7 +26,6 @@ public class ExampleWebserver {
                 bean(ExampleWebserverFactory.class, exampleWebserverFactory).
                 shutdownHook(true).
                 build();
-        SCOPE.get(ExampleWebserverFactory.class);
         String host = SCOPE.get(ConfigProvider.class).resolveString("host", true);
         int port = SCOPE.get(ConfigProvider.class).resolveInteger("port", true);
 
