@@ -13,6 +13,7 @@ import java.util.*;
  */
 public interface ConfigProvider {
 
+    String DEFAULT_NONE = external.injection.config.foavin.Config.NONE; //"__NO0NES_null__";
 
     String NO_DEFAULT_VALUE = null;
 
@@ -48,7 +49,7 @@ public interface ConfigProvider {
      */
     default String resolveRaw(String key, String defaultValue, boolean errorIfNotFound) {
         String result = getRaw(key);
-        if (result == null && !Config.NONE.equals(defaultValue) && defaultValue != null) {
+        if (result == null && !DEFAULT_NONE.equals(defaultValue) && defaultValue != null) {
             result = defaultValue;
         }
         if (result == null && errorIfNotFound) {
@@ -636,12 +637,16 @@ public interface ConfigProvider {
      */
     default List<String> resolveStringList(String property, String defaultValue, boolean errorIfNotFound) {
         String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
-        if (tmp == null) {
+        return parseStringList(tmp);
+    }
+
+    default List<String> parseStringList(String value) {
+        if (value == null) {
             return null;
-        } else if (tmp.isBlank()) {
+        } else if (value.isBlank()) {
             return Collections.EMPTY_LIST;
         } else {
-            return Collections.unmodifiableList(Arrays.asList(tmp.split(",")));
+            return Collections.unmodifiableList(Arrays.asList(value.split(",")));
         }
     }
 
@@ -707,13 +712,17 @@ public interface ConfigProvider {
      */
     default Map<String,String> resolveStringMap(String property, String defaultValue, boolean errorIfNotFound) {
         String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
+        return parseStringMap(tmp);
+    }
+
+    default Map<String,String> parseStringMap(String value) {
         Map<String, String> tmpMap = new HashMap<>();
-        if (tmp == null) {
+        if (value == null) {
             return null;
-        } else if (tmp.isBlank()) {
+        } else if (value.isBlank()) {
             return (Map<String,String>) Collections.EMPTY_MAP;
         } else {
-            String[] mapArray = tmp.split(",");
+            String[] mapArray = value.split(",");
             for (String pairData : mapArray) {
                 String[] keyValue = pairData.split("=");
                 if (keyValue.length == 2) {

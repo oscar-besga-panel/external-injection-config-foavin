@@ -4,7 +4,7 @@ plugins {
     id 'signing'
 }
 
-group = 'external.injection.config.foavin'
+group = 'io.github.oscar-besga-panel'
 
 java {
     toolchain {
@@ -21,8 +21,8 @@ repositories {
 dependencies {
     annotationProcessor "io.avaje:avaje-inject-generator:${avajeInjectVersion}"
     implementation "io.avaje:avaje-inject:${avajeInjectVersion}"
-
-
+// compileOnly     implementation("org.apache.commons:commons-configuration2:${commonsConfig2Version}")
+// compileOnly    implementation("io.avaje:avaje-config:${avajeConfigVersion}")
     testAnnotationProcessor("io.avaje:avaje-inject-generator:${avajeInjectVersion}")
     testImplementation platform("org.junit:junit-bom:${junitVersion}")
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -59,6 +59,8 @@ publishing {
             from components.java
             pom {
                 name = 'avaje-external-injection-config'
+                groupId = project.group
+                artifactId = 'external.injection.config.foavin'
                 description = 'Annotation-driven configuration injection for Avaje Inject'
                 url = 'https://github.com/oscar-besga-panel/external-injection-config-foavin'
                 licenses {

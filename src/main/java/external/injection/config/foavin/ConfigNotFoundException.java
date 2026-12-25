@@ -22,6 +22,17 @@ public final class ConfigNotFoundException extends RuntimeException {
     }
 
     /**
+     * Creates a new exception for the property when not found
+     * @param propertyKey Name of the offending property
+     * @param cause Prior exception
+     */
+    public ConfigNotFoundException(String propertyKey, Throwable cause) {
+        super(MessageFormat.format(MESSAGE, propertyKey), cause);
+        this.propertyKey = propertyKey;
+    }
+
+
+    /**
      * Returns the name of the offending property
      * @return Name of the property
      */

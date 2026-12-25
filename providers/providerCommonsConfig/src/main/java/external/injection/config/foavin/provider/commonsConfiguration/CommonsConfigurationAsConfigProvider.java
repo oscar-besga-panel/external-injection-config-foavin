@@ -3,11 +3,11 @@ package external.injection.config.foavin.provider.commonsConfiguration;
 import external.injection.config.foavin.provider.ConfigProvider;
 import org.apache.commons.configuration2.Configuration;
 
-public class CommonsConfigurationConfigProvider implements ConfigProvider {
+public class CommonsConfigurationAsConfigProvider implements ConfigProvider {
 
     private final Configuration configuration;
 
-    public CommonsConfigurationConfigProvider(Configuration configuration) {
+    public CommonsConfigurationAsConfigProvider(Configuration configuration) {
         this.configuration = configuration;
     }
 
@@ -15,5 +15,7 @@ public class CommonsConfigurationConfigProvider implements ConfigProvider {
     public String getRaw(String property) {
         return configuration.getString(property);
     }
+
+    //TODO
 
 }
