@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   publish:
+    environment: secrets
     runs-on: ubuntu-latest
 
     steps:
@@ -59,9 +60,9 @@ jobs:
           ./gradlew check
           -x :examples:examplesWebserver:mbGenerator
           -x :examples:examplesWebserver:mbGeneratorPreClean
-
       - name: Sign and publish to Maven Central Portal
         env:
+          JAVA_HOME: ${{ steps.setup-java-21.outputs.path }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSPHRASE }}
           CENTRAL_PORTAL_USERNAME: ${{ secrets.CENTRAL_PORTAL_USERNAME }}
@@ -74,10 +75,7 @@ jobs:
           elif [[ "${{ github.ref_type }}" == "tag" ]]; then
             VERSION_ARG="-Pversion=${{ github.ref_name#v }}"
           fi
-
-          # Replace publishAllPublicationsToCentralPortal with your actual Central Portal
-          # upload task (e.g. publishNmcpZip / publishAggregationToCentralPortal if using nmcp).
           ./gradlew $VERSION_ARG \
-            -x :examples:examplesWebserver:mbGenerator \
-            -x :examples:examplesWebserver:mbGeneratorPreClean \
-            publishAllPublicationsToCentralPortal
+              -x :examples:examplesWebserver:mbGenerator \
+              -x :examples:examplesWebserver:mbGeneratorPreClean \
+              publishAggregationToCentralPortal
