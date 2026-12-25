@@ -1,5 +1,8 @@
 plugins {
     id 'java'
+    id 'java-library'
+    id 'maven-publish'
+    id 'signing'
 }
 
 group = 'external.injection.config.foavin'
@@ -52,4 +55,43 @@ subprojects {
     test {
         useJUnitPlatform()
     }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            pom {
+                name = 'avaje-external-injection-config'
+                description = 'Annotation-driven configuration injection for Avaje Inject'
+                url = 'https://github.com/oscar-besga-panel/external-injection-config-foavin'
+                licenses {
+                    license {
+                        name = 'The Apache License, Version 2.0'
+                        url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+                    }
+                }
+                developers {
+                    developer {
+                        id = 'oscar-besga-panel'
+                        name = 'Oscar Besga'
+                    }
+                }
+                scm {
+                    url = 'https://github.com/oscar-besga-panel/external-injection-config-foavin'
+                    connection = 'scm:git:git://github.com/oscar-besga-panel/external-injection-config-foavin.git'
+                    developerConnection = 'scm:git:ssh://github.com/oscar-besga-panel/external-injection-config-foavin.git'
+                }
+            }
+        }
+    }
+}
+
+signing {
+    def signingKey = findProperty('signingInMemoryKey')
+    def signingPassword = findProperty('signingInMemoryKeyPassword')
+    if (signingKey) {
+        useInMemoryPgpKeys(signingKey, signingPassword)
+    }
+    sign publishing.publications.mavenJava
 }

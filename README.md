@@ -1,12 +1,15 @@
 
-![Supported JVM Versions](https://img.shields.io/badge/JVM-11+-brightgreen.svg?&logo=openjdk)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/oscar-besga-panel/external-injection-config-foavin/blob/main/LICENSE)
+
+[![Open Source Love](https://badges.frapsoft.com/os/v3/open-source.svg?v=103)](https://github.com/ellerbrock/open-source-badges/)
 
 
 # External Injection Config Foavin - For Avaje Injection
 
 _external-injection-config-foavin_
 
+![Supported JVM Versions](https://img.shields.io/badge/JVM-11+-brightgreen.svg?&logo=openjdk)
+![Top languaje](https://img.shields.io/github/languages/top/oscar-besga-panel/external-injection-config-foavin)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/oscar-besga-panel/external-injection-config-foavin/blob/main/LICENSE)
 
 ### Annotation @Config
 

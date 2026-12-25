@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (optional override, e.g. 1.0.0)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 11 (default)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+          cache: gradle
+
+      - name: Set up JDK 21 (toolchain for Java 21 subprojects)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Import GPG signing key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          export GPG_TTY=$(tty || true)
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --yes --import
+          gpg --list-secret-keys --keyid-format=long
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Run tests before publishing
+        run: >
+          ./gradlew check
+          -x :examples:examplesWebserver:mbGenerator
+          -x :examples:examplesWebserver:mbGeneratorPreClean
+
+      - name: Sign and publish to Maven Central Portal
+        env:
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSPHRASE }}
+          CENTRAL_PORTAL_USERNAME: ${{ secrets.CENTRAL_PORTAL_USERNAME }}
+          CENTRAL_PORTAL_PASSWORD: ${{ secrets.CENTRAL_PORTAL_PASSWORD }}
+        run: |
+          set -euo pipefail
+          VERSION_ARG=""
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSION_ARG="-Pversion=${{ inputs.version }}"
+          elif [[ "${{ github.ref_type }}" == "tag" ]]; then
+            VERSION_ARG="-Pversion=${{ github.ref_name#v }}"
+          fi
+
+          # Replace publishAllPublicationsToCentralPortal with your actual Central Portal
+          # upload task (e.g. publishNmcpZip / publishAggregationToCentralPortal if using nmcp).
+          ./gradlew $VERSION_ARG \
+            -x :examples:examplesWebserver:mbGenerator \
+            -x :examples:examplesWebserver:mbGeneratorPreClean \
+            publishAllPublicationsToCentralPortal
