@@ -197,15 +197,15 @@ The package is `external.injection.config.foavin` and the project name is `exter
 
 
 
-
-| Component | Version       |
+**Compatibility matrix**:
+| Component | Release 1.0       |
 | -------- |---------------|
-| *This project* | 0.8           |
+| *This project* | 1.0           |
 | Java | 11  or higher |
 | Avaje Inject | 12.8          |
 | Junit | 5.10          |
-  
+
   
 Made with help of [Google Gemini AI](https://gemini.google.com/app).    
-  
+
 Also thanks for the people of Avaje discord for their help.
