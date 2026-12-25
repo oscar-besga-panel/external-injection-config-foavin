@@ -1,5 +1,6 @@
 package external.injection.config.foavin.provider;
 
+import external.injection.config.foavin.provider.providers.MemoryConfigProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

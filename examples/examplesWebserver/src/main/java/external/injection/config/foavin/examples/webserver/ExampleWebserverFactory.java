@@ -2,17 +2,12 @@ package external.injection.config.foavin.examples.webserver;
 
 import external.injection.config.foavin.examples.webserver.mb.model.Xkeyvalues;
 import external.injection.config.foavin.provider.ConfigProvider;
-import external.injection.config.foavin.provider.PropertiesConfigProvider;
+import external.injection.config.foavin.provider.providers.PropertiesConfigProvider;
 import io.avaje.inject.Bean;
-import io.avaje.inject.BeanScope;
 import io.avaje.inject.Factory;
 import io.avaje.jsonb.Json;
 import io.avaje.jsonb.Jsonb;
 import jakarta.inject.Inject;
-
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.util.Properties;
 
 
 @Factory

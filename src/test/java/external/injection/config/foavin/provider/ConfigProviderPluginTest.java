@@ -1,7 +1,7 @@
 package external.injection.config.foavin.provider;
 
+import external.injection.config.foavin.provider.providers.DefaultSystemAndEnvConfigProvider;
 import io.avaje.inject.BeanScopeBuilder;
-import io.avaje.inject.spi.PluginProvides;
 import io.avaje.inject.test.InjectTest;
 import org.junit.jupiter.api.Test;
 

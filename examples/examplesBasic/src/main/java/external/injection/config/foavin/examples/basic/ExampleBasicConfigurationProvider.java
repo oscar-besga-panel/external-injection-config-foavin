@@ -1,6 +1,6 @@
 package external.injection.config.foavin.examples.basic;
 
-import external.injection.config.foavin.provider.MemoryConfigProvider;
+import external.injection.config.foavin.provider.providers.MemoryConfigProvider;
 import external.injection.config.foavin.provider.OnChangeHelper;
 import external.injection.config.foavin.provider.OnChangeListener;
 import jakarta.inject.Singleton;

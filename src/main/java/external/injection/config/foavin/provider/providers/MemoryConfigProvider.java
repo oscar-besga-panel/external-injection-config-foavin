@@ -1,4 +1,6 @@
-package external.injection.config.foavin.provider;
+package external.injection.config.foavin.provider.providers;
+
+import external.injection.config.foavin.provider.ConfigProvider;
 
 import java.util.Map;
 import java.util.TreeMap;

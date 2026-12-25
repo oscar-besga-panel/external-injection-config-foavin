@@ -1,5 +1,6 @@
 package external.injection.config.foavin.provider;
 
+import external.injection.config.foavin.provider.providers.DefaultSystemAndEnvConfigProvider;
 import io.avaje.inject.BeanScopeBuilder;
 import io.avaje.inject.spi.InjectPlugin;
 import io.avaje.inject.spi.PluginProvides;

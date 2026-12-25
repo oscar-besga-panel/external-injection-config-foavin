@@ -1,7 +1,7 @@
 package external.injection.config.foavin.examples.random;
 
 import external.injection.config.foavin.provider.ConfigProvider;
-import external.injection.config.foavin.provider.DefaultSystemAndEnvConfigProvider;
+import external.injection.config.foavin.provider.providers.DefaultSystemAndEnvConfigProvider;
 import external.injection.config.foavin.provider.OnChangeHelper;
 import jakarta.inject.Singleton;
 

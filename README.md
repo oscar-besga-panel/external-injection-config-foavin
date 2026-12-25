@@ -198,9 +198,9 @@ The package is `external.injection.config.foavin` and the project name is `exter
 
 
 **Compatibility matrix**:
-| Component | Release 1.0       |
+| Component | Release 1.X       |
 | -------- |---------------|
-| *This project* | 1.0           |
+| *This project* | 1.3           |
 | Java | 11  or higher |
 | Avaje Inject | 12.8          |
 | Junit | 5.10          |
