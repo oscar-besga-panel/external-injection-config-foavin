@@ -1,8 +1,9 @@
 [![Open Source Love](https://badges.frapsoft.com/os/v3/open-source.svg?v=103)](https://github.com/ellerbrock/open-source-badges/)
+![Java](https://img.shields.io/badge/Java-ED8B00?style=flat&logo=openjdk&logoColor=white)
 ![Supported JVM Versions](https://img.shields.io/badge/JVM-11+-brightgreen.svg?&logo=openjdk)
-![Top languaje](https://img.shields.io/github/languages/top/oscar-besga-panel/external-injection-config-foavin)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/oscar-besga-panel/external-injection-config-foavin/blob/main/LICENSE)
 [![Sonatype Central](https://maven-badges.sml.io/sonatype-central/io.github.oscar-besga-panel/external-injection-config-foavin/badge.svg?style=plastic)](https://central.sonatype.com/artifact/io.github.oscar-besga-panel/external.injection.config.foavin/overview)
+[![Codacy Badge](https://app.codacy.com/project/badge/Grade/d3cabcf7fc094bd881baca29f4c07922)](https://app.codacy.com/gh/oscar-besga-panel/external-injection-config-foavin/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 
 # External Injection Config Foavin - For Avaje Injection
 ```
@@ -59,7 +60,10 @@ Usually, having a default value imposed makes the errorIfNotFound not applicable
 
 ```
 
-
+You must provide a `ConfigurationProvider` class that will resolve the `@Config` value - the properties / keys / configurations.  
+There are many types and ways; more on that later.  
+  
+  
 A `@Config` annotation can be attached to:  
 * Primitive values (boolean, int, etc), where the value is resolved and assigned directly  
 * Wrapper classes (Boolean, Integer, etc.) and String where the value is resolved and assigned directly
@@ -88,9 +92,11 @@ Take in account that primitives, wrappers, durations, lists and maps *can't be n
 |Map<String, String>|	Collections.emptyMap()|Empty or with values, the map is unmodificable|
 
 
+On the other hand, `ConfigValue<T>` won't be null itself, but *can return null* (or throw error, or return a value). 
+
+
 ### Error if not found
 
-On the other hand, `ConfigValue<T>` won't be null itself, but *can return null* (or throw error, or return a value). 
 
 If you use the `errorIfNotFound` tag, take in account where the exception could be thrown:    
 * If you use a native or wrapper or String, it will be resolved at registration time, so the exception is launched inmediatly (in Bean build)
@@ -104,11 +110,16 @@ public class ExampleC {
     private final ConfigValue<String> shell;
     private final String user;
     
-    public ExampleA(@Config("SHELL") ConfigValue<String> shell, @Config("USER") String user,
+    public ExampleC(@Config(value = "SHELL", errorIfNotFound = true) ConfigValue<String> shell,
+                    @Config(value = "USER", errorIfNotFound = true) String user,
                     @Config("PID") int pid, @Config("PARENT_PID") Integer parentPid) {
 [...]
         
 ```
+
+If `SHELL` is not found, the error will be thrown when accesing by `ConfigValue<>.get()`, whenever it is called.  
+If `USER` is not found, the error will be thrown when creating `ExampleC` in the creation time (usually inside the scope builder).  
+
 
 ### Where it works
 
