@@ -46,3 +46,4 @@ bin/
 ### Temportal files ###
 temp/
 tmp/
+*.code-workspace

@@ -1,20 +1,19 @@
-
-
 [![Open Source Love](https://badges.frapsoft.com/os/v3/open-source.svg?v=103)](https://github.com/ellerbrock/open-source-badges/)
-
-
-# External Injection Config Foavin - For Avaje Injection
-
-_external-injection-config-foavin_
-
 ![Supported JVM Versions](https://img.shields.io/badge/JVM-11+-brightgreen.svg?&logo=openjdk)
 ![Top languaje](https://img.shields.io/github/languages/top/oscar-besga-panel/external-injection-config-foavin)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/oscar-besga-panel/external-injection-config-foavin/blob/main/LICENSE)
+[![Sonatype Central](https://maven-badges.sml.io/sonatype-central/io.github.oscar-besga-panel/external-injection-config-foavin/badge.svg?style=plastic)](https://maven-badges.sml.io/sonatype-central/io.github.oscar-besga-panel/external-injection-config-foavin/)
 
-### Annotation @Config
+# External Injection Config Foavin - For Avaje Injection
+```
+group=io.github.oscar-besga-panel
+artifactId=external-injection-config-foavin
+```
+
+## Annotation @Config
 
 
-#### Basics
+### Basics
 
 This is a project to allow configuration injection in parameters/properties with annotations with [Avaje Inject](https://avaje.io/inject/).  
 It is a plugin and code processor for Avaje Inject.   
@@ -70,7 +69,7 @@ A `@Config` annotation can be attached to:
 It can be used with all the types above.  
 If the value changes on the provider, the new value is returned when called.  
 
-#### Null values
+### Null values
 
 Take in account that primitives, wrappers, durations, lists and maps *can't be null*, if not found and no default value, they will have a base default value.
 |Type|Base value when null| Notes |
@@ -89,7 +88,7 @@ Take in account that primitives, wrappers, durations, lists and maps *can't be n
 |Map<String, String>|	Collections.emptyMap()|Empty or with values, the map is unmodificable|
 
 
-#### Error if not found
+### Error if not found
 
 On the other hand, `ConfigValue<T>` won't be null itself, but *can return null* (or throw error, or return a value). 
 
@@ -111,7 +110,7 @@ public class ExampleC {
         
 ```
 
-#### Where it works
+### Where it works
 
 The `@Config` annotation works in:  
 * Constructor parameters on classes marked for injection (singletons, components, factories, lazy beans)
@@ -146,7 +145,7 @@ public class ExampleE {
 }
 ```
 
-#### Types supported
+### Types supported
 
 Current types supported:
 * All primitive types: byte, short, int, long, float, double, char, boolean
@@ -158,9 +157,9 @@ Current types supported:
   
 This conversion behaviour can be altered by the ConfigProvider, this is the default.  
 
-### Configuration provider
+## Configuration provider
 
-#### Basics for providers  
+### Basics for providers  
 
 The configuration provider is the class that provides the desired values given the properties.  
 It's an interface with one required method to implement, `getRaw` method.  
@@ -179,15 +178,7 @@ On the other hand, you can provide a simpler anonymous provider just in the bean
                 build();
 ```
 
-
-Also, the `onChange` method should be called when the underlying object detects or produces changes in the properties.      
-But this is totally optional.      
-You can use the class `OnChangeHelper` to add listeners and configure an asyn or sync calls to the listeners. You call on to alert the listener of possible changes.  
-You can use it by extending this class and 'ConfigProvider' in one properties provider or by composition (or whatever you like).      
-This combines well with the `ConfigValue<T>` objects, that will resolve again the property returning the current value.    
-
-
-#### Existing providers
+### Existing providers
 There are 5 existing providers in the code, these are:  
 
 * `DefaultSystemAndEnvConfigProvider`: It looks to the system properties first and system environment variables second.  
@@ -198,10 +189,28 @@ There are 5 existing providers in the code, these are:
 * `AvajeConfigAsConfigProvider`: uses Avaje Config as config provider, with a customized ConfigProvider implementation.
   *CAUTION:* you must provide avaje-config library in your project to use it, won't work otherwise
 * `CommonsConfigurationAsConfigProvider`: uses Common Config2 as config provider _(This needs more work)_  
-   *CAUTION:* you must provide commonsConfig2 library in your project to use it, won't work otherwise
+   *CAUTION:* you must provide commonsConfig2 library in your project to use it, won't work otherwise  
   
+These providers are not used in the bean injector by default, so you must inject the one you wish to use.    
+There are many ways to do it, two of them are:  
+1. Instanciate and assing manually:  
+```java
+    Properties properties = // whatever
+    PropertiesConfigProvider propertiesConfigProvider = new PropertiesConfigProvider();
+    BeanScope scope  = BeanScope.builder().
+                bean(ConfigProvider.class, propertiesConfigProvider).
+                build();
+```
+2. Use @Inject into a subclass:  
+```java
+    @Inject 
+    class MemoryConfigProvider extends MemoryConfigProvider {
+        // whatever
+    }
+```
 
-#### Getting properties dynamically
+
+### Getting properties dynamically
 
 If you want to access the properties dynamically, you can use the config provider methods.  
 This doesn't need to have a `@Config` annotation in your code.
@@ -213,10 +222,18 @@ String port = provider.resolveInteger("port", true); // for errorIfNotFound
 ConfigValue<String> user = provider.resolveStringConfigValue("user", "anonymous"); // default value
 ```
 
+### Change events
 
-### Subprojects
+Also, the `onChange` method should be called when the underlying object detects or produces changes in the properties.      
+But this is totally optional.      
+You can use the class `OnChangeHelper` to add listeners and configure an asyn or sync calls to the listeners. You call on to alert the listener of possible changes.  
+You can use it by extending this class and 'ConfigProvider' in one properties provider or by composition (or whatever you like).      
+This combines well with the `ConfigValue<T>` objects, that will resolve again the property returning the current value.
 
-#### Examples
+
+## Subprojects
+
+### Examples
 
 *Examples* are projects that you can see `@Config` in action and look how it works
 - examplesRandom: random examples that I used during development
@@ -224,7 +241,7 @@ ConfigValue<String> user = provider.resolveStringConfigValue("user", "anonymous"
 - examplesWebserver: a webserver run with avaje-inject, avaje-http with jex, mybatis with a local dbase
 
 
-### Miscelanea
+## Miscelanea
 
 The package is `external.injection.config.foavin` and the project name is `external-injection-config-foavin`  
 
