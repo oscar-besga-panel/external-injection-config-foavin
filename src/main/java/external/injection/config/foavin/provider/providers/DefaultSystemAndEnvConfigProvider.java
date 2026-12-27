@@ -1,6 +1,7 @@
 package external.injection.config.foavin.provider.providers;
 
 import external.injection.config.foavin.provider.ConfigProvider;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Supplier;
 
@@ -20,9 +21,10 @@ public final class DefaultSystemAndEnvConfigProvider implements ConfigProvider {
     // Default supplier for instance
     public static final Supplier<DefaultSystemAndEnvConfigProvider> SUPPLIER = () -> INSTANCE;
 
-    private DefaultSystemAndEnvConfigProvider() { }
+    public DefaultSystemAndEnvConfigProvider() { }
 
     @Override
+    @Nullable
     public String getRaw(String key) {
         String sysProp = System.getProperty(key);
         if (sysProp != null && !sysProp.isBlank()) {

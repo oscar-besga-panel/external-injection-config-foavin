@@ -2,6 +2,7 @@ package external.injection.config.foavin.processor;
 
 import external.injection.config.foavin.Config;
 import io.avaje.inject.Bean;
+import org.jspecify.annotations.Nullable;
 
 import javax.annotation.processing.AbstractProcessor;
 import javax.annotation.processing.Filer;

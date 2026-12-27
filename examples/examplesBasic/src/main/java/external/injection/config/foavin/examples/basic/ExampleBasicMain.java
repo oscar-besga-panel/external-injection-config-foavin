@@ -9,7 +9,7 @@ public class ExampleBasicMain {
 
     public static void main(String[] args) {
         try {
-            scope = BeanScope.builder().build();
+            scope = BeanScope.builder(). build();
             System.out.println("Scope created!");
             try {
                 scope.get(ExampleBasic5.class);
@@ -20,6 +20,8 @@ public class ExampleBasicMain {
             scope.get(ExampleBasicConfigurationProvider.class).addListener(() -> scope.get(ExampleBasic9.class).shoutEstring());
             scope.get(ExampleBasicConfigurationProvider.class).put("changed_string","this value has changed");
             realSleep();
+//            scope.get(String.class,"myconfigisbaaasd");
+            scope.get(ExampleBasicB.class);
             System.out.println("Byeee examples");
             System.exit(0);
         } catch (Exception e) {

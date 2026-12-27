@@ -1,0 +1,2 @@
+Example with Avaje Config
+

@@ -4,6 +4,7 @@ package external.injection.config.foavin.provider;
 import external.injection.config.foavin.Config;
 import external.injection.config.foavin.ConfigNotFoundException;
 import external.injection.config.foavin.ConfigValue;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.*;
@@ -26,6 +27,7 @@ public interface ConfigProvider {
      * @param property Property name
      * @return Value, either a String, null or empty
      */
+    @Nullable
     String getRaw(String property);
 
     /**
@@ -61,29 +63,38 @@ public interface ConfigProvider {
     /**
      * Resolves a string by resolveRaw
      */
+    @Nullable
+    default String resolveRawString(String property, String defaultValue, boolean errorIfNotFound) {
+        return resolveRaw(property, defaultValue, errorIfNotFound);
+    }
+
+    /**
+     * Resolves a string by resolveRaw
+     */
     default String resolveString(String property) {
-        return resolveRaw(property, NO_DEFAULT_VALUE, NO_ERROR_IF_NOT_FOUND);
+        return resolveString(property, NO_DEFAULT_VALUE, NO_ERROR_IF_NOT_FOUND);
     }
 
     /**
      * Resolves a string by resolveRaw
      */
     default String resolveString(String property, String defaultValue) {
-        return resolveRaw(property, defaultValue, NO_ERROR_IF_NOT_FOUND);
+        return resolveString(property, defaultValue, NO_ERROR_IF_NOT_FOUND);
     }
 
     /**
      * Resolves a string by resolveRaw
      */
     default String resolveString(String property, boolean errorIfNotFound) {
-        return resolveRaw(property, NO_DEFAULT_VALUE, errorIfNotFound);
+        return resolveString(property, NO_DEFAULT_VALUE, errorIfNotFound);
     }
 
     /**
      * Resolves a string by resolveRaw
      */
     default String resolveString(String property, String defaultValue, boolean errorIfNotFound) {
-        return resolveRaw(property, defaultValue, errorIfNotFound);
+        String tmp = resolveRawString(property, defaultValue, errorIfNotFound);
+        return tmp != null ? tmp : "";
     }
 
     /**
@@ -115,7 +126,16 @@ public interface ConfigProvider {
      * The ConfigValue resolved the value when is accessed
      */
     default ConfigValue<String> resolveStringConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return new ConfigValue<>(() -> resolveString(property, defaultValue, errorIfNotFound));
+        return new ConfigValue<>(() -> resolveRawString(property, defaultValue, errorIfNotFound));
+    }
+
+    /**
+     * Resolves a boolean by resolveRaw
+     */
+    @Nullable
+    default Boolean resolveRawBoolean(String property, String defaultValue, boolean errorIfNotFound) {
+        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
+        return tmp != null ? Boolean.parseBoolean(tmp) : null;
     }
 
     /**
@@ -143,8 +163,8 @@ public interface ConfigProvider {
      * Resolves a boolean by resolveRaw
      */
     default Boolean resolveBoolean(String property, String defaultValue, boolean errorIfNotFound) {
-        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
-        return tmp != null ? Boolean.parseBoolean(tmp) : null;
+        Boolean tmp = resolveRawBoolean(property, defaultValue, errorIfNotFound);
+        return tmp != null ? tmp : Boolean.FALSE;
     }
 
     /**
@@ -176,7 +196,16 @@ public interface ConfigProvider {
      * The ConfigValue resolved the value when is accessed
      */
     default ConfigValue<Boolean> resolveBooleanConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return new ConfigValue<>(() -> resolveBoolean(property, defaultValue, errorIfNotFound));
+        return new ConfigValue<>(() -> resolveRawBoolean(property, defaultValue, errorIfNotFound));
+    }
+
+    /**
+     * Resolves a char by resolveRaw
+     */
+    @Nullable
+    default Character resolveRawCharacter(String property, String defaultValue, boolean errorIfNotFound) {
+        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
+        return (tmp != null && !tmp.isEmpty()) ? tmp.charAt(0) : null;
     }
 
     /**
@@ -204,8 +233,8 @@ public interface ConfigProvider {
      * Resolves a char by resolveRaw
      */
     default Character resolveCharacter(String property, String defaultValue, boolean errorIfNotFound) {
-        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
-        return (tmp != null && !tmp.isEmpty()) ? tmp.charAt(0) : null;
+        Character tmp = resolveRawCharacter(property, defaultValue, errorIfNotFound);
+        return tmp != null ? tmp : Character.MIN_VALUE;
     }
 
     /**
@@ -237,7 +266,16 @@ public interface ConfigProvider {
      * The ConfigValue resolved the value when is accessed
      */
     default ConfigValue<Character> resolveCharacterConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return new ConfigValue<>(() -> resolveCharacter(property, defaultValue, errorIfNotFound));
+        return new ConfigValue<>(() -> resolveRawCharacter(property, defaultValue, errorIfNotFound));
+    }
+
+    /**
+     * Resolves a byte by resolveRaw
+     */
+    @Nullable
+    default Byte resolveRawByte(String property, String defaultValue, boolean errorIfNotFound) {
+        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
+        return tmp != null ? Byte.parseByte(tmp) : null;
     }
 
     /**
@@ -265,8 +303,8 @@ public interface ConfigProvider {
      * Resolves a byte by resolveRaw
      */
     default Byte resolveByte(String property, String defaultValue, boolean errorIfNotFound) {
-        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
-        return tmp != null ? Byte.parseByte(tmp) : null;
+        Byte tmp = resolveRawByte(property, defaultValue, errorIfNotFound);
+        return tmp != null ? tmp : 0;
     }
 
     /**
@@ -298,7 +336,16 @@ public interface ConfigProvider {
      * The ConfigValue resolved the value when is accessed
      */
     default ConfigValue<Byte> resolveByteConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return new ConfigValue<>(() -> resolveByte(property, defaultValue, errorIfNotFound));
+        return new ConfigValue<>(() -> resolveRawByte(property, defaultValue, errorIfNotFound));
+    }
+
+    /**
+     * Resolves a short by resolveRaw
+     */
+    @Nullable
+    default Short resolveRawShort(String property, String defaultValue, boolean errorIfNotFound) {
+        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
+        return tmp != null ? Short.parseShort(tmp) : null;
     }
 
     /**
@@ -326,8 +373,8 @@ public interface ConfigProvider {
      * Resolves a short by resolveRaw
      */
     default Short resolveShort(String property, String defaultValue, boolean errorIfNotFound) {
-        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
-        return tmp != null ? Short.parseShort(tmp) : null;
+        Short tmp = resolveRawShort(property, defaultValue, errorIfNotFound);
+        return tmp != null ? tmp : 0;
     }
 
     /**
@@ -359,7 +406,16 @@ public interface ConfigProvider {
      * The ConfigValue resolved the value when is accessed
      */
     default ConfigValue<Short> resolveShortConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return new ConfigValue<>(() -> resolveShort(property, defaultValue, errorIfNotFound));
+        return new ConfigValue<>(() -> resolveRawShort(property, defaultValue, errorIfNotFound));
+    }
+
+    /**
+     * Resolves an integer by resolveRaw
+     */
+    @Nullable
+    default Integer resolveRawInteger(String property, String defaultValue, boolean errorIfNotFound) {
+        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
+        return tmp != null ? Integer.parseInt(tmp) : null;
     }
 
     /**
@@ -387,8 +443,8 @@ public interface ConfigProvider {
      * Resolves an integer by resolveRaw
      */
     default Integer resolveInteger(String property, String defaultValue, boolean errorIfNotFound) {
-        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
-        return tmp != null ? Integer.parseInt(tmp) : null;
+        Integer tmp = resolveRawInteger(property, defaultValue, errorIfNotFound);
+        return tmp != null ? tmp : 0;
     }
 
     /**
@@ -420,7 +476,13 @@ public interface ConfigProvider {
      * The ConfigValue resolved the value when is accessed
      */
     default ConfigValue<Integer> resolveIntegerConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return new ConfigValue<>(() -> resolveInteger(property, defaultValue, errorIfNotFound));
+        return new ConfigValue<>(() -> resolveRawInteger(property, defaultValue, errorIfNotFound));
+    }
+
+    @Nullable
+    default Long resolveRawLong(String property, String defaultValue, boolean errorIfNotFound) {
+        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
+        return tmp != null ? Long.parseLong(tmp) : null;
     }
 
     /**
@@ -448,8 +510,8 @@ public interface ConfigProvider {
      * Resolves a long by resolveRaw
      */
     default Long resolveLong(String property, String defaultValue, boolean errorIfNotFound) {
-        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
-        return tmp != null ? Long.parseLong(tmp) : null;
+        Long tmp = resolveRawLong(property, defaultValue, errorIfNotFound);
+        return tmp != null ? tmp : 0L;
     }
 
     /**
@@ -481,7 +543,16 @@ public interface ConfigProvider {
      * The ConfigValue resolved the value when is accessed
      */
     default ConfigValue<Long> resolveLongConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return new ConfigValue<>(() -> resolveLong(property, defaultValue, errorIfNotFound));
+        return new ConfigValue<>(() -> resolveRawLong(property, defaultValue, errorIfNotFound));
+    }
+
+    /**
+     * Resolves a float by resolveRaw
+     */
+    @Nullable
+    default Float resolveRawFloat(String property, String defaultValue, boolean errorIfNotFound) {
+        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
+        return tmp != null ? Float.parseFloat(tmp) : null;
     }
 
     /**
@@ -509,8 +580,8 @@ public interface ConfigProvider {
      * Resolves a float by resolveRaw
      */
     default Float resolveFloat(String property, String defaultValue, boolean errorIfNotFound) {
-        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
-        return tmp != null ? Float.parseFloat(tmp) : null;
+        Float tmp = resolveRawFloat(property, defaultValue, errorIfNotFound);
+        return tmp != null ? tmp : 0.0f;
     }
 
     /**
@@ -542,7 +613,16 @@ public interface ConfigProvider {
      * The ConfigValue resolved the value when is accessed
      */
     default ConfigValue<Float> resolveFloatConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return new ConfigValue<>(() -> resolveFloat(property, defaultValue, errorIfNotFound));
+        return new ConfigValue<>(() -> resolveRawFloat(property, defaultValue, errorIfNotFound));
+    }
+
+    /**
+     * Resolves a double by resolveRaw
+     */
+    @Nullable
+    default Double resolveRawDouble(String property, String defaultValue, boolean errorIfNotFound) {
+        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
+        return tmp != null ? Double.parseDouble(tmp) : null;
     }
 
     /**
@@ -570,8 +650,8 @@ public interface ConfigProvider {
      * Resolves a double by resolveRaw
      */
     default Double resolveDouble(String property, String defaultValue, boolean errorIfNotFound) {
-        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
-        return tmp != null ? Double.parseDouble(tmp) : null;
+        Double tmp = resolveRawDouble(property, defaultValue, errorIfNotFound);
+        return tmp != null ? tmp : 0.0d;
     }
 
     /**
@@ -603,7 +683,27 @@ public interface ConfigProvider {
      * The ConfigValue resolved the value when is accessed
      */
     default ConfigValue<Double> resolveDoubleConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return new ConfigValue<>(() -> resolveDouble(property, defaultValue, errorIfNotFound));
+        return new ConfigValue<>(() -> resolveRawDouble(property, defaultValue, errorIfNotFound));
+    }
+
+    /**
+     * Resolves a string list by resolveRaw
+     * It must be a,b,c
+     */
+    @Nullable
+    default List<String> resolveRawStringList(String property, String defaultValue, boolean errorIfNotFound) {
+        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
+        return parseStringList(tmp);
+    }
+
+    default List<String> parseStringList(String value) {
+        if (value == null) {
+            return null;
+        } else if (value.isBlank()) {
+            return (List<String>) Collections.EMPTY_LIST;
+        } else {
+            return List.of(value.split(","));
+        }
     }
 
     /**
@@ -636,18 +736,8 @@ public interface ConfigProvider {
      * It must be a,b,c
      */
     default List<String> resolveStringList(String property, String defaultValue, boolean errorIfNotFound) {
-        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
-        return parseStringList(tmp);
-    }
-
-    default List<String> parseStringList(String value) {
-        if (value == null) {
-            return null;
-        } else if (value.isBlank()) {
-            return Collections.EMPTY_LIST;
-        } else {
-            return Collections.unmodifiableList(Arrays.asList(value.split(",")));
-        }
+        List<String> tmp = resolveRawStringList(property, defaultValue, errorIfNotFound);
+        return tmp != null ? tmp : (List<String>) Collections.EMPTY_LIST;
     }
 
     /**
@@ -679,8 +769,39 @@ public interface ConfigProvider {
      * The ConfigValue resolved the value when is accessed
      */
     default ConfigValue<List<String>> resolveStringListConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return new ConfigValue<>(() -> resolveStringList(property, defaultValue, errorIfNotFound));
+        return new ConfigValue<>(() -> resolveRawStringList(property, defaultValue, errorIfNotFound));
     }
+
+    /**
+     * Resolves a string map by resolveRaw
+     * It must be a=1,b=2,c=3
+     */
+    @Nullable
+    default Map<String,String> resolveRawStringMap(String property, String defaultValue, boolean errorIfNotFound) {
+        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
+        return parseStringMap(tmp);
+    }
+
+    default Map<String,String> parseStringMap(String value) {
+        Map<String, String> tmpMap = new HashMap<>();
+        if (value == null) {
+            return null;
+        } else if (value.isBlank()) {
+            return (Map<String,String>) Collections.EMPTY_MAP;
+        } else {
+            String[] mapArray = value.split(",");
+            for (String pairData : mapArray) {
+                String[] keyValue = pairData.split("=");
+                if (keyValue.length == 2) {
+                    tmpMap.put(keyValue[0], keyValue[1]);
+                } else {
+                    tmpMap.put(pairData, "");
+                }
+            }
+        }
+        return Collections.unmodifiableMap(tmpMap);
+    }
+
 
     /**
      * Resolves a string map by resolveRaw
@@ -711,29 +832,10 @@ public interface ConfigProvider {
      * It must be a=1,b=2,c=3
      */
     default Map<String,String> resolveStringMap(String property, String defaultValue, boolean errorIfNotFound) {
-        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
-        return parseStringMap(tmp);
+        Map<String,String> tmp = resolveRawStringMap(property, defaultValue, errorIfNotFound);
+        return tmp != null ? tmp : (Map<String,String>) Collections.EMPTY_MAP;
     }
 
-    default Map<String,String> parseStringMap(String value) {
-        Map<String, String> tmpMap = new HashMap<>();
-        if (value == null) {
-            return null;
-        } else if (value.isBlank()) {
-            return (Map<String,String>) Collections.EMPTY_MAP;
-        } else {
-            String[] mapArray = value.split(",");
-            for (String pairData : mapArray) {
-                String[] keyValue = pairData.split("=");
-                if (keyValue.length == 2) {
-                    tmpMap.put(keyValue[0], keyValue[1]);
-                } else {
-                    tmpMap.put(pairData, "");
-                }
-            }
-        }
-        return Collections.unmodifiableMap(tmpMap);
-    }
 
     /**
      * Resolves a ConfigValue with string map by resolveRaw
@@ -764,7 +866,16 @@ public interface ConfigProvider {
      * The ConfigValue resolved the value when is accessed
      */
     default ConfigValue<Map<String,String>> resolveStringMapConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return new ConfigValue<>(() -> resolveStringMap(property, defaultValue, errorIfNotFound));
+        return new ConfigValue<>(() -> resolveRawStringMap(property, defaultValue, errorIfNotFound));
+    }
+
+    /**
+     * Resolves a Duration by resolveRaw
+     */
+    @Nullable
+    default Duration resolveRawDuration(String property, String defaultValue, boolean errorIfNotFound) {
+        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
+        return tmp != null ? Duration.parse(tmp) : null;
     }
 
     /**
@@ -792,8 +903,8 @@ public interface ConfigProvider {
      * Resolves a Duration by resolveRaw
      */
     default Duration resolveDuration(String property, String defaultValue, boolean errorIfNotFound) {
-        String tmp = resolveRaw(property, defaultValue, errorIfNotFound);
-        return tmp != null ? Duration.parse(tmp) : null;
+        Duration tmp = resolveRawDuration(property, defaultValue, errorIfNotFound);
+        return tmp != null ? tmp : Duration.ZERO;
     }
 
     /**
@@ -825,7 +936,7 @@ public interface ConfigProvider {
      * The ConfigValue resolved the value when is accessed
      */
     default ConfigValue<Duration> resolveDurationConfigValue(String property, String defaultValue, boolean errorIfNotFound) {
-        return new ConfigValue<>(() -> resolveDuration(property, defaultValue, errorIfNotFound));
+        return new ConfigValue<>(() -> resolveRawDuration(property, defaultValue, errorIfNotFound));
     }
 
 }

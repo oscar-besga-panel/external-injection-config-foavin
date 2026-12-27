@@ -1,6 +1,7 @@
 package external.injection.config.foavin.provider.providers;
 
 import external.injection.config.foavin.provider.ConfigProvider;
+import org.jspecify.annotations.Nullable;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -42,6 +43,7 @@ public class PropertiesConfigProvider implements ConfigProvider {
     }
 
     @Override
+    @Nullable
     public String getRaw(String property) {
         return properties.getProperty(property);
     }

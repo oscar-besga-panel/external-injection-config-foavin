@@ -26,7 +26,7 @@ It will return
 Or use `curl -X GET http://localhost:8088/one`  
   
 
-To close the server gracefully  `curl -X POST http://localhost:8080/close`  
+To close the server gracefully  `curl -X POST http://localhost:8088/close`  
 
 
 If database is empty, execute

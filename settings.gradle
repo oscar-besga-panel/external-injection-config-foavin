@@ -15,11 +15,9 @@ nmcpSettings {
 
 rootProject.name = 'external-injection-config-foavin'
 
-include ':providers'
-include ':providers:providerAvajeConfig'
-include ':providers:providerCommonsConfig'
 
 include ':examples'
 include ':examples:examplesBasic'
 include ':examples:examplesRandom'
+include ':examples:examplesAvajeConfig'
 include ':examples:examplesWebserver'

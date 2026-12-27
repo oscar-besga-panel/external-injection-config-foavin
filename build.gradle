@@ -21,12 +21,15 @@ repositories {
 dependencies {
     annotationProcessor "io.avaje:avaje-inject-generator:${avajeInjectVersion}"
     implementation "io.avaje:avaje-inject:${avajeInjectVersion}"
-// compileOnly     implementation("org.apache.commons:commons-configuration2:${commonsConfig2Version}")
-// compileOnly    implementation("io.avaje:avaje-config:${avajeConfigVersion}")
+
+    compileOnly "org.apache.commons:commons-configuration2:${commonsConfig2Version}"
+    compileOnly  "io.avaje:avaje-config:${avajeConfigVersion}"
+
     testAnnotationProcessor("io.avaje:avaje-inject-generator:${avajeInjectVersion}")
     testImplementation platform("org.junit:junit-bom:${junitVersion}")
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation "io.avaje:avaje-inject-test:${avajeInjectTestVersion}"
+    testImplementation  "io.avaje:avaje-config:${avajeConfigVersion}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

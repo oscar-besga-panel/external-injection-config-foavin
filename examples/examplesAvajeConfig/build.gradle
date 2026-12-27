@@ -1,0 +1,15 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'external.injection.config.foavin.examples.avajeConfig'
+
+
+dependencies {
+    implementation "io.avaje:avaje-config:${avajeConfigVersion}"
+}
+
+application {
+    mainClass = 'external.injection.config.foavin.examples.avajeConfig.ExampleBasicAvajeConfig'
+}

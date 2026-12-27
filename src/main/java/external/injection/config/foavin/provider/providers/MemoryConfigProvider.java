@@ -1,6 +1,8 @@
 package external.injection.config.foavin.provider.providers;
 
 import external.injection.config.foavin.provider.ConfigProvider;
+import external.injection.config.foavin.provider.OnChangeHelper;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -11,7 +13,7 @@ import java.util.function.Function;
  * A config provider backed by a tree map in memory
  * Can change it values at any time, and it will fire a changeEvent method
  */
-public class MemoryConfigProvider implements ConfigProvider {
+public class MemoryConfigProvider extends OnChangeHelper implements ConfigProvider {
 
     private final Map<String, String> properties = new TreeMap<>();
 
@@ -62,6 +64,7 @@ public class MemoryConfigProvider implements ConfigProvider {
     }
 
     @Override
+    @Nullable
     public String getRaw(String property) {
         return properties.get(property);
     }
