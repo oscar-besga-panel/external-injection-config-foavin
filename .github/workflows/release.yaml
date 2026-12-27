@@ -58,7 +58,7 @@ jobs:
 
       - name: Run tests before publishing
         run: |
-          ./gradlew check \
+          ./gradlew check jacocoTestReport \
             -x :examples:examplesWebserver:mbGenerator \
             -x :examples:examplesWebserver:mbGeneratorPreClean
 
