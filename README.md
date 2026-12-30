@@ -2,8 +2,8 @@
 ![Java](https://img.shields.io/badge/Java-ED8B00?style=flat&logo=openjdk&logoColor=white)
 ![Supported JVM Versions](https://img.shields.io/badge/JVM-11+-brightgreen.svg?&logo=openjdk)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/oscar-besga-panel/external-injection-config-foavin/blob/main/LICENSE)
-[![Sonatype Central](https://maven-badges.sml.io/sonatype-central/io.github.oscar-besga-panel/external-injection-config-foavin/badge.svg?style=plastic)](https://central.sonatype.com/artifact/io.github.oscar-besga-panel/external.injection.config.foavin/overview)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/d3cabcf7fc094bd881baca29f4c07922)](https://app.codacy.com/gh/oscar-besga-panel/external-injection-config-foavin/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
+[![Maven Central Version](https://img.shields.io/maven-central/v/io.github.oscar-besga-panel/external-injection-config-foavin)](https://central.sonatype.com/artifact/io.github.oscar-besga-panel/external-injection-config-foavin)
 
 # External Injection Config Foavin - For Avaje Injection
 ```
@@ -257,9 +257,6 @@ This combines well with the `ConfigValue<T>` objects, that will resolve again th
 The package is `external.injection.config.foavin` and the project name is `external-injection-config-foavin`  
 
 
-
-
-
 **Compatibility matrix**:
 | Component | Release 1.X       |
 | -------- |---------------|
@@ -268,7 +265,10 @@ The package is `external.injection.config.foavin` and the project name is `exter
 | Avaje Inject | 12.8          |
 | Junit | 5.10          |
 
+
+On maven central: https://central.sonatype.com/artifact/io.github.oscar-besga-panel/external.injection.config.foavin/overview
   
+
 Made with help of [Google Gemini AI](https://gemini.google.com/app).    
 
 Also thanks for the people of Avaje discord for their help.
