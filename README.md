@@ -3,7 +3,7 @@
 ![Supported JVM Versions](https://img.shields.io/badge/JVM-11+-brightgreen.svg?&logo=openjdk)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/oscar-besga-panel/external-injection-config-foavin/blob/main/LICENSE)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/d3cabcf7fc094bd881baca29f4c07922)](https://app.codacy.com/gh/oscar-besga-panel/external-injection-config-foavin/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
-[![Maven Central Version](https://img.shields.io/maven-central/v/io.github.oscar-besga-panel/external-injection-config-foavin)](https://central.sonatype.com/artifact/io.github.oscar-besga-panel/external-injection-config-foavin)
+[![Maven Central Version](https://img.shields.io/maven-central/v/io.github.oscar-besga-panel/external.injection.config.foavin)](https://central.sonatype.com/artifact/io.github.oscar-besga-panel/external.injection.config.foavin)
 
 # External Injection Config Foavin - For Avaje Injection
 ```
